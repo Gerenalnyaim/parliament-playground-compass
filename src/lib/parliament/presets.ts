@@ -50,16 +50,15 @@ export function arcadiaPreset(): Parliament {
 
 export function riksdagPreset(): Parliament {
   const parties = [
-    makeParty({ name: "Left Party", abbreviation: "V", color: "#af0000", leader: "Nooshi Dadgostar", ideologies: ["Socialism", "Feminism", "Euroscepticism"], positions: profile(-75, -30, { nationalism: 0 }), seats: 24, votes: 6.75 }),
-    makeParty({ name: "Social Democrats", abbreviation: "S", color: "#e8112d", leader: "Magdalena Andersson", ideologies: ["Social democracy", "Nordic model", "Pro-Europeanism"], positions: profile(-40, -10, { immigration: 20 }), seats: 107, votes: 30.33 }),
-    makeParty({ name: "Green Party", abbreviation: "MP", color: "#83cf39", leader: "Amanda Lind", ideologies: ["Green politics", "Feminism", "Progressivism"], positions: profile(-40, -55, { environment: -100 }), seats: 18, votes: 5.08 }),
-    makeParty({ name: "Centre Party", abbreviation: "C", color: "#009933", leader: "Anna-Karin Hatt", ideologies: ["Liberalism", "Agrarianism", "Decentralization" as string].filter(Boolean), positions: profile(30, -40, { centralization: -70 }), seats: 24, votes: 6.71 }),
-    makeParty({ name: "Liberals", abbreviation: "L", color: "#006ab3", leader: "Simona Mohamsson", ideologies: ["Liberalism", "Pro-Europeanism"], positions: profile(35, -10, { justice: 40, immigration: 30 }), seats: 16, votes: 4.61 }),
-    makeParty({ name: "Moderate Party", abbreviation: "M", color: "#52bdec", leader: "Ulf Kristersson", ideologies: ["Liberal conservatism", "Fiscal conservatism"], positions: profile(55, 25, { justice: 70, immigration: 50 }), seats: 68, votes: 19.1 }),
-    makeParty({ name: "Christian Democrats", abbreviation: "KD", color: "#000077", leader: "Ebba Busch", ideologies: ["Christian democracy", "Social conservatism"], positions: profile(40, 45, { secularism: 40, values: 60 }), seats: 19, votes: 5.34 }),
-    makeParty({ name: "Sweden Democrats", abbreviation: "SD", color: "#dddd00", leader: "Jimmie Åkesson", ideologies: ["National conservatism", "Right-wing populism", "Euroscepticism"], positions: profile(25, 75, { immigration: 100, nationalism: 85, welfare: -10 }), seats: 73, votes: 20.54 }),
+    makeParty({ name: "Left Party", abbreviation: "V", color: "#af0000", ideologies: ["Socialism", "Feminism", "Euroscepticism"], positions: profile(-75, -30, { nationalism: 0 }), seats: 24, votes: 6.75 }),
+    makeParty({ name: "Social Democrats", abbreviation: "S", color: "#e8112d", ideologies: ["Social democracy", "Nordic model", "Pro-Europeanism"], positions: profile(-40, -10, { immigration: 20 }), seats: 107, votes: 30.33 }),
+    makeParty({ name: "Green Party", abbreviation: "MP", color: "#83cf39", ideologies: ["Green politics", "Feminism", "Progressivism"], positions: profile(-40, -55, { environment: -100 }), seats: 18, votes: 5.08 }),
+    makeParty({ name: "Centre Party", abbreviation: "C", color: "#009933", ideologies: ["Liberalism", "Agrarianism", "Localism"], positions: profile(30, -40, { centralization: -70 }), seats: 24, votes: 6.71 }),
+    makeParty({ name: "Liberals", abbreviation: "L", color: "#006ab3", ideologies: ["Liberalism", "Pro-Europeanism"], positions: profile(35, -10, { justice: 40, immigration: 30 }), seats: 16, votes: 4.61 }),
+    makeParty({ name: "Moderate Party", abbreviation: "M", color: "#52bdec", ideologies: ["Liberal conservatism", "Fiscal conservatism"], positions: profile(55, 25, { justice: 70, immigration: 50 }), seats: 68, votes: 19.1 }),
+    makeParty({ name: "Christian Democrats", abbreviation: "KD", color: "#000077", ideologies: ["Christian democracy", "Social conservatism"], positions: profile(40, 45, { secularism: 40, values: 60 }), seats: 19, votes: 5.34 }),
+    makeParty({ name: "Sweden Democrats", abbreviation: "SD", color: "#dddd00", ideologies: ["National conservatism", "Right-wing populism", "Euroscepticism"], positions: profile(25, 75, { immigration: 100, nationalism: 85, welfare: -10 }), seats: 73, votes: 20.54 }),
   ];
-  parties[3].ideologies = ["Liberalism", "Agrarianism", "Localism"];
   return {
     ...base,
     name: "Riksdag",
