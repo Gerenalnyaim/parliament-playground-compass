@@ -162,7 +162,7 @@ export function chamberLayout(
 export const SHAPE_LABELS: Record<ChamberShape, { label: string; hint: string }> = {
   hemicycle: { label: "Hemicycle", hint: "Semicircle, like most of Europe" },
   horseshoe: { label: "Horseshoe", hint: "Wide arc, like Australia's Senate" },
-  circle: { label: "Circle", hint: "Round chamber, like the Riksdag" },
+  circle: { label: "Circle", hint: "Almost closed ring of seats" },
   westminster: { label: "Westminster", hint: "Government faces opposition" },
   classroom: { label: "Classroom", hint: "Rows facing the podium" },
 };
