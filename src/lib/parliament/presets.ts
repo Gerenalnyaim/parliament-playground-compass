@@ -31,7 +31,7 @@ const base: Omit<Parliament, "parties" | "name" | "country" | "totalSeats"> = {
 
 export function arcadiaPreset(): Parliament {
   const parties = [
-    makeParty({ name: "United Socialist Party of Arcadia", abbreviation: "PSUA", color: "#c1121f", leader: "Ana Moreno", ideologies: ["Socialism", "Bolivarianism", "Left-wing populism"], positions: profile(-75, 35, { secularism: -40, values: -10, centralization: 60, speech: 50 }), seats: 38, votes: 12.4 }),
+    makeParty({ name: "United Socialist Party of Arcadia", abbreviation: "PSUA", color: "#c1121f", leader: "Ana Moreno", ideologies: ["Socialism", "Bolivarianism", "Left-wing populism"], positions: profile(-85, 35, { secularism: -40, values: -10, centralization: 60, speech: 50 }), seats: 38, votes: 12.4 }),
     makeParty({ name: "Green Future", abbreviation: "GF", color: "#4f9d3a", leader: "Elin Berg", ideologies: ["Green politics", "Eco-socialism", "Progressivism"], positions: profile(-50, -55, { environment: -100, military: -70 }), seats: 26, votes: 8.9 }),
     makeParty({ name: "Social Democratic Labour Party", abbreviation: "SDLP", color: "#e5383b", leader: "Jonas Lindqvist", ideologies: ["Social democracy", "Labourism", "Pro-Europeanism"], positions: profile(-40, -15, { labour: -70, welfare: -60 }), seats: 71, votes: 23.6 }),
     makeParty({ name: "Liberal Centre", abbreviation: "LC", color: "#f4a261", leader: "Sofia Dubois", ideologies: ["Social liberalism", "Centrism", "Federalism"], positions: profile(10, -40, { centralization: -60 }), seats: 29, votes: 9.8 }),

@@ -21,7 +21,7 @@ const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(mi
 
 export function spectrumIndex(score: number): number {
   let i = 0;
-  while (i < THRESHOLDS.length && score >= THRESHOLDS[i]) i++;
+  while (i < THRESHOLDS.length && score >= (THRESHOLDS[i] ?? Infinity)) i++;
   return i;
 }
 
@@ -86,13 +86,14 @@ export function spectrumRangeFor(score: number, spread: number): SpectrumRange {
   return clampSpectrumRange({ from: lo, to: hi }, core);
 }
 
+const step = (i: number): string => SPECTRUM[i] ?? "Centre";
+
 export function formatSpectrum(range: SpectrumRange): string {
   const { from, to } = clampSpectrumRange(range);
-  if (from === to) return SPECTRUM[from];
+  if (from === to) return step(from);
   // Same side of centre: read from the centre outwards ("Centre-Left to Left-Wing").
-  if (to <= CENTRE_INDEX) return `${SPECTRUM[to]} to ${SPECTRUM[from]}`;
-  if (from >= CENTRE_INDEX) return `${SPECTRUM[from]} to ${SPECTRUM[to]}`;
-  return `${SPECTRUM[from]} to ${SPECTRUM[to]}`;
+  if (to <= CENTRE_INDEX) return `${step(to)} to ${step(from)}`;
+  return `${step(from)} to ${step(to)}`;
 }
 
 export function partySpectrum(p: Party): SpectrumRange {

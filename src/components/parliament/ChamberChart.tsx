@@ -59,7 +59,7 @@ export const ChamberChart = forwardRef<SVGSVGElement, Props>(function ChamberCha
         />
       ))}
       {layout.seats.map((s, i) => {
-        const a = assignments[i];
+        const a = assignments[i] ?? { id: null, color: "var(--seat-empty)", name: "Vacant seat" };
         const dim = highlight && a.id !== highlight;
         return (
           <circle

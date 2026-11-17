@@ -3,7 +3,7 @@ const THEME = ["Socialist", "Labour", "Liberal", "Conservative", "Green", "Chris
 const NOUN = ["Party", "Alliance", "Front", "Union", "Movement", "League", "Coalition", "Congress", "Bloc", "Assembly", "Rally", "Federation"];
 const COLORS = ["#d7263d", "#f46036", "#2e86ab", "#1b998b", "#c5d86d", "#6a994e", "#ffbe0b", "#3a86ff", "#0b3954", "#e07a5f", "#81b29a", "#9b2226", "#005f73", "#ee9b00", "#ca6702", "#0a9396", "#264653", "#e76f51", "#2a9d8f", "#bc4749"];
 
-const pick = <T,>(a: T[]) => a[Math.floor(Math.random() * a.length)];
+const pick = <T,>(a: T[]): T => a[Math.floor(Math.random() * a.length)] as T;
 
 export function randomPartyName(country: string) {
   const short = country.replace(/^(The )?(Republic|Kingdom|Federation|State|Commonwealth|Union) of /i, "").trim();

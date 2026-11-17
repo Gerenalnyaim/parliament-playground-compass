@@ -45,23 +45,25 @@ export function allocateSeats(
     });
     rema.sort((a, b) => b.rem - a.rem || b.votes - a.votes || a.idx - b.idx);
     for (let i = 0; given < seats; i = (i + 1) % rema.length) {
-      result[rema[i].id] += 1;
+      const r = rema[i];
+      if (!r) break;
+      result[r.id] = (result[r.id] ?? 0) + 1;
       given++;
     }
     return result;
   }
 
   for (let s = 0; s < seats; s++) {
-    let best = eligible[0];
+    let best: VoteEntry | null = null;
     let bestQ = -1;
     for (const p of eligible) {
-      const q = p.votes / divisor(method, result[p.id]);
-      if (q > bestQ || (q === bestQ && p.votes > best.votes)) {
+      const q = p.votes / divisor(method, result[p.id] ?? 0);
+      if (q > bestQ || (q === bestQ && best && p.votes > best.votes)) {
         best = p;
         bestQ = q;
       }
     }
-    result[best.id] += 1;
+    if (best) result[best.id] = (result[best.id] ?? 0) + 1;
   }
   return result;
 }

@@ -102,7 +102,10 @@ function EditorBody({
     });
 
   const suggestFromIdeologies = () => {
-    const known = party.ideologies.map((n) => IDEOLOGY_BY_NAME[n]).filter(Boolean);
+    const known = party.ideologies.flatMap((n) => {
+      const found = IDEOLOGY_BY_NAME[n];
+      return found ? [found] : [];
+    });
     if (!known.length) return;
     const e = known.reduce((a, i) => a + i.e, 0) / known.length;
     const s = known.reduce((a, i) => a + i.s, 0) / known.length;
@@ -195,7 +198,7 @@ function EditorBody({
               min={0}
               max={Math.max(parl.totalSeats, party.seats)}
               step={1}
-              onValueChange={([v]) => onChange({ seats: v })}
+              onValueChange={([v = 0]) => onChange({ seats: v })}
             />
             <Input
               type="number"
@@ -208,7 +211,7 @@ function EditorBody({
         ) : (
           <div className="grid gap-2">
             <div className="flex items-center gap-4">
-              <Slider value={[party.votes]} min={0} max={60} step={0.1} onValueChange={([v]) => onChange({ votes: v })} />
+              <Slider value={[party.votes]} min={0} max={60} step={0.1} onValueChange={([v = 0]) => onChange({ votes: v })} />
               <div className="flex items-center gap-1">
                 <Input
                   type="number"
@@ -404,7 +407,7 @@ function EditorBody({
                       min={-100}
                       max={100}
                       step={5}
-                      onValueChange={([nv]) => onChange({ positions: { ...party.positions, [issue.id]: nv } })}
+                      onValueChange={([nv = 0]) => onChange({ positions: { ...party.positions, [issue.id]: nv } })}
                     />
                     <div className="mt-1 flex justify-between text-[0.7rem] text-muted-foreground">
                       <span>{issue.min}</span>

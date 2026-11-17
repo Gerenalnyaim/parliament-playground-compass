@@ -48,7 +48,7 @@ export function randomParty(country: string): Party {
   const s = rand(-90, 90);
   const positions = profile(e, s);
   for (const k of Object.keys(positions)) {
-    positions[k] = Math.max(-100, Math.min(100, positions[k] + rand(-30, 30)));
+    positions[k] = Math.max(-100, Math.min(100, (positions[k] ?? 0) + rand(-30, 30)));
   }
   return makeParty({
     name,
@@ -129,7 +129,11 @@ export function useParliament() {
         const j = i + dir;
         if (i < 0 || j < 0 || j >= p.parties.length) return p;
         const parties = [...p.parties];
-        [parties[i], parties[j]] = [parties[j], parties[i]];
+        const a = parties[i];
+        const b = parties[j];
+        if (!a || !b) return p;
+        parties[i] = b;
+        parties[j] = a;
         return { ...p, parties, sortMode: "custom" };
       }),
     [],

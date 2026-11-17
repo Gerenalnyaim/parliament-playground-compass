@@ -1,0 +1,86 @@
+import { describe, expect, it } from "vitest";
+
+import { clampSpectrumRange, formatSpectrum, spectrumRangeFor, autoCompass } from "./compass";
+import { profile } from "./issues";
+import { chamberLayout } from "./layout";
+import { allocateSeats, majorityOf } from "./seats";
+import { billPasses, partyVote } from "./vote";
+
+const votes = [
+  { id: "A", votes: 100000 },
+  { id: "B", votes: 80000 },
+  { id: "C", votes: 30000 },
+  { id: "D", votes: 20000 },
+];
+
+describe("seat allocation", () => {
+  it("D'Hondt gives 4/3/1/0 for the textbook example", () => {
+    expect(allocateSeats(votes, 8, "dhondt")).toEqual({ A: 4, B: 3, C: 1, D: 0 });
+  });
+  it("Sainte-Laguë gives 3/3/1/1", () => {
+    expect(allocateSeats(votes, 8, "sainte-lague")).toEqual({ A: 3, B: 3, C: 1, D: 1 });
+  });
+  it("Hare largest remainder gives 3/3/1/1", () => {
+    expect(allocateSeats(votes, 8, "hare")).toEqual({ A: 3, B: 3, C: 1, D: 1 });
+  });
+  it("parties under the threshold get no seats", () => {
+    expect(allocateSeats(votes, 8, "sainte-lague", 10)["D"]).toBe(0);
+  });
+  it("majority is more than half the seats", () => {
+    expect(majorityOf(349)).toBe(175);
+    expect(majorityOf(300)).toBe(151);
+  });
+});
+
+describe("spectrum labels", () => {
+  it("a range never spans more than two steps", () => {
+    // Centre-Left (2) stretched toward Far-Right (6) is cut to Centre-Right at most.
+    const r = clampSpectrumRange({ from: 2, to: 6 }, 2);
+    expect(r.to - r.from).toBeLessThanOrEqual(2);
+    expect(r.to).toBeLessThanOrEqual(4);
+  });
+  it("very mixed parties still stay within two steps", () => {
+    const r = spectrumRangeFor(-3, 20);
+    expect(r.to - r.from).toBeLessThanOrEqual(2);
+  });
+  it("reads from the centre outwards on one side", () => {
+    expect(formatSpectrum({ from: 1, to: 2 })).toBe("Centre-Left to Left-Wing");
+    expect(formatSpectrum({ from: 4, to: 5 })).toBe("Centre-Right to Right-Wing");
+  });
+  it("crossing the centre reads left to right", () => {
+    expect(formatSpectrum({ from: 2, to: 4 })).toBe("Centre-Left to Centre-Right");
+  });
+  it("single positions use one label", () => {
+    expect(formatSpectrum({ from: 0, to: 0 })).toBe("Far-Left");
+    expect(formatSpectrum({ from: 6, to: 6 })).toBe("Far-Right");
+  });
+});
+
+describe("compass", () => {
+  it("maps issue sliders to compass coordinates", () => {
+    expect(autoCompass(profile(-100, 100))).toEqual({ x: -10, y: 10 });
+    expect(autoCompass(profile(50, -50))).toEqual({ x: 5, y: -5 });
+  });
+});
+
+describe("chamber layout", () => {
+  it.each(["hemicycle", "horseshoe", "circle", "classroom", "westminster"] as const)(
+    "%s places exactly the requested number of seats",
+    (shape) => {
+      for (const n of [1, 7, 101, 349, 650]) {
+        expect(chamberLayout(n, shape, 0, Math.floor(n / 2)).seats).toHaveLength(n);
+      }
+    },
+  );
+});
+
+describe("bill votes", () => {
+  it("parties vote for proposals closer to their own view", () => {
+    expect(partyVote(-80, -60, 0)).toBe("yes");
+    expect(partyVote(80, -60, 0)).toBe("no");
+  });
+  it("two-thirds rule needs two thirds of votes cast", () => {
+    expect(billPasses({ yes: 200, no: 100, abstain: 0 }, 300, "two-thirds")).toBe(true);
+    expect(billPasses({ yes: 199, no: 101, abstain: 0 }, 300, "two-thirds")).toBe(false);
+  });
+});

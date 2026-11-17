@@ -22,7 +22,6 @@ export function CoalitionPanel({ parl, derived, onToggle, onSet }: Props) {
     derived.parties.map((p) => ({ id: p.id, seats: p.effectiveSeats, point: p.point })),
     derived.majority,
   );
-  const byId = Object.fromEntries(derived.parties.map((p) => [p.id, p]));
   const sorted = [...derived.parties].sort((a, b) => a.score - b.score);
 
   return (
@@ -89,7 +88,7 @@ export function CoalitionPanel({ parl, derived, onToggle, onSet }: Props) {
         ) : (
           <ul className="space-y-2">
             {suggestions.map((s) => {
-              const ms = s.ids.map((id) => byId[id]).sort((a, b) => a.score - b.score);
+              const ms = sorted.filter((p) => s.ids.includes(p.id));
               const largest = [...ms].sort((a, b) => b.effectiveSeats - a.effectiveSeats)[0];
               return (
                 <li key={s.ids.join()} className="flex items-center gap-3 rounded-xl border border-border bg-card p-3">
@@ -99,7 +98,7 @@ export function CoalitionPanel({ parl, derived, onToggle, onSet }: Props) {
                         <span key={m.id} className="inline-flex items-center gap-1 text-sm font-medium">
                           <span className="h-2.5 w-2.5 rounded-full" style={{ background: m.color }} />
                           {m.abbreviation}
-                          {m.id === largest.id && <Crown className="h-3 w-3 text-brass" />}
+                          {m.id === largest?.id && <Crown className="h-3 w-3 text-brass" />}
                         </span>
                       ))}
                     </div>
@@ -137,8 +136,13 @@ export function SeatBar({ derived }: { derived: DerivedParliament }) {
         ))}
       </div>
       <div className="absolute -top-1.5 h-7 w-0.5 bg-foreground" style={{ left: `${majorityPct}%` }} />
-      <div className="mt-1.5 text-right font-mono text-[0.65rem] text-muted-foreground" style={{ paddingRight: `${Math.max(0, 100 - majorityPct - 12)}%` }}>
-        majority {derived.majority}
+      <div className="relative mt-1.5 h-4">
+        <span
+          className="absolute -translate-x-1/2 whitespace-nowrap font-mono text-[0.65rem] text-muted-foreground"
+          style={{ left: `${Math.min(88, Math.max(12, majorityPct))}%` }}
+        >
+          majority {derived.majority}
+        </span>
       </div>
     </div>
   );

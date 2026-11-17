@@ -12,11 +12,12 @@ export function ideologicalSpread(members: CoalitionMember[]) {
   if (members.length < 2) return 0;
   let sum = 0,
     n = 0;
-  for (let i = 0; i < members.length; i++)
-    for (let j = i + 1; j < members.length; j++) {
-      sum += compassDistance(members[i].point, members[j].point);
+  members.forEach((a, i) =>
+    members.slice(i + 1).forEach((b) => {
+      sum += compassDistance(a.point, b.point);
       n++;
-    }
+    }),
+  );
   return sum / n;
 }
 
@@ -34,12 +35,13 @@ export function minimalWinningCoalitions(members: CoalitionMember[], majority: n
     let seats = 0;
     let smallest = Infinity;
     const chosen: CoalitionMember[] = [];
-    for (let i = 0; i < pool.length; i++)
+    pool.forEach((m, i) => {
       if (mask & (1 << i)) {
-        seats += pool[i].seats;
-        smallest = Math.min(smallest, pool[i].seats);
-        chosen.push(pool[i]);
+        seats += m.seats;
+        smallest = Math.min(smallest, m.seats);
+        chosen.push(m);
       }
+    });
     if (seats < majority || seats - smallest >= majority) continue;
     results.push({ ids: chosen.map((c) => c.id), seats, spread: ideologicalSpread(chosen) });
   }

@@ -44,15 +44,17 @@ function radial(n: number, shape: "hemicycle" | "horseshoe" | "circle", rowsOver
   // Distribute seats across rows in proportion to row length.
   const sumR = geo.radii.reduce((a, b) => a + b, 0);
   const exact = geo.radii.map((r) => (n * r) / sumR);
-  const counts = exact.map((v, i) => Math.min(geo.caps[i], Math.floor(v)));
+  const caps = geo.caps;
+  const counts = exact.map((v, i) => Math.min(caps[i] ?? 0, Math.floor(v)));
   let given = counts.reduce((a, b) => a + b, 0);
   const order = exact.map((v, i) => ({ i, rem: v - Math.floor(v) })).sort((a, b) => b.rem - a.rem);
   let guard = 0;
   while (given < n && guard < 10000) {
     for (const { i } of order) {
       if (given >= n) break;
-      if (counts[i] < geo.caps[i]) {
-        counts[i]++;
+      const c = counts[i] ?? 0;
+      if (c < (caps[i] ?? 0)) {
+        counts[i] = c + 1;
         given++;
       }
     }
@@ -61,7 +63,7 @@ function radial(n: number, shape: "hemicycle" | "horseshoe" | "circle", rowsOver
 
   const seats: (SeatPos & { a: number; r: number })[] = [];
   geo.radii.forEach((r, row) => {
-    const c = counts[row];
+    const c = counts[row] ?? 0;
     for (let j = 0; j < c; j++) {
       const a = c === 1 ? (start + end) / 2 : start - (j * sweep) / (c - 1);
       seats.push({ x: Math.cos(a) * r * R, y: -Math.sin(a) * r * R, a, r });
@@ -147,6 +149,18 @@ function westminster(n: number, govSeats: number, rowsOverride: number): Chamber
   };
 }
 
+const r3 = (v: number) => Math.round(v * 1000) / 1000 || 0;
+
+/** Round so server and browser render identical numbers (avoids hydration mismatches). */
+function tidy(l: ChamberLayout): ChamberLayout {
+  return {
+    seats: l.seats.map((s) => ({ x: r3(s.x), y: r3(s.y) })),
+    seatRadius: r3(l.seatRadius),
+    viewBox: { x: r3(l.viewBox.x), y: r3(l.viewBox.y), w: r3(l.viewBox.w), h: r3(l.viewBox.h) },
+    features: l.features.map((f) => ({ ...f, x: r3(f.x), y: r3(f.y), w: r3(f.w), h: r3(f.h) })),
+  };
+}
+
 export function chamberLayout(
   n: number,
   shape: ChamberShape,
@@ -154,9 +168,9 @@ export function chamberLayout(
   govSeats = 0,
 ): ChamberLayout {
   const count = Math.max(0, Math.floor(n));
-  if (shape === "classroom") return classroom(count, rows);
-  if (shape === "westminster") return westminster(count, govSeats, rows);
-  return radial(count, shape, rows);
+  if (shape === "classroom") return tidy(classroom(count, rows));
+  if (shape === "westminster") return tidy(westminster(count, govSeats, rows));
+  return tidy(radial(count, shape, rows));
 }
 
 export const SHAPE_LABELS: Record<ChamberShape, { label: string; hint: string }> = {
