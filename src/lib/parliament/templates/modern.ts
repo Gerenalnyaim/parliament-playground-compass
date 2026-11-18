@@ -303,7 +303,6 @@ export const MODERN: Template[] = [
     ])),
   t("in-2024", "India", "Lok Sabha · 2024", () =>
     b({ name: "Lok Sabha", country: "Republic of India", totalSeats: 543, voters: 642_000_000, electorate: 968_000_000, government: ["BJP", "TDP", "JD(U)", "SHS", "NDA+"] }, [
-      ["Communist parties & left allies", "Left+", "#cc0d0d", 0, -8, 2, ["Communism"]],
       ["Other INDIA bloc parties", "INDIA+", "#7fb3d5", 30, -3, 0, ["Big tent"]],
       ["Dravida Munnetra Kazhagam", "DMK", "#dd1100", 22, -4, -2, ["Social democracy", "Regionalism"]],
       ["All India Trinamool Congress", "AITC", "#20c646", 29, -3, 2, ["Populism", "Regionalism"]],
@@ -317,7 +316,7 @@ export const MODERN: Template[] = [
       ["Shiv Sena", "SHS", "#ff6634", 7, 2, 7, ["Hindu nationalism", "Regionalism"]],
       ["Other NDA parties", "NDA+", "#ffb347", 18, 2, 5, ["Big tent"]],
       ["Bharatiya Janata Party", "BJP", "#ff9933", 240, 3, 8, ["Hindu nationalism", "National conservatism"]],
-    ].filter((r) => r[3] > 0) as Parameters<typeof b>[1])),
+    ])),
   t("il-2022", "Israel", "Knesset · 2022", () =>
     b({ name: "Knesset", country: "State of Israel", totalSeats: 120, shape: "horseshoe", threshold: 3.25, government: ["Likud", "RZ", "Shas", "UTJ"] }, [
       ["Hadash–Ta'al", "Hadash", "#e2001a", 5, -6, -2, ["Socialism", "Minority rights"]],
