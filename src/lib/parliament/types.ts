@@ -25,7 +25,10 @@ export interface Party {
   /** Issue id -> -100..100 */
   positions: Record<string, number>;
   seats: number;
+  /** Share of the vote in percent */
   votes: number;
+  /** Number of party members (0 = unknown) */
+  members: number;
   compassMode: "auto" | "manual";
   manualCompass: CompassPoint;
   spectrumMode: "auto" | "manual";
@@ -42,6 +45,10 @@ export interface Parliament {
   seatMode: SeatMode;
   method: AllocationMethod;
   threshold: number;
+  /** Number of people who voted (0 = not set) */
+  voters: number;
+  /** Number of people eligible to vote (0 = not set) */
+  electorate: number;
   sortMode: SortMode;
   parties: Party[];
   coalition: string[];

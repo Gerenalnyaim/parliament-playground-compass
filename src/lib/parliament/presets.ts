@@ -11,6 +11,7 @@ export function makeParty(p: Partial<Party> & Pick<Party, "name" | "color">): Pa
     positions: profile(0, 0),
     seats: 0,
     votes: 0,
+    members: 0,
     compassMode: "auto",
     manualCompass: { x: 0, y: 0 },
     spectrumMode: "auto",
@@ -25,6 +26,8 @@ const base: Omit<Parliament, "parties" | "name" | "country" | "totalSeats"> = {
   seatMode: "manual",
   method: "dhondt",
   threshold: 0,
+  voters: 0,
+  electorate: 0,
   sortMode: "spectrum",
   coalition: [],
 };
