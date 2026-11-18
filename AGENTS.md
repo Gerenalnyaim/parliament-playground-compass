@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- Simulator logic (seat allocation, compass scoring, layouts, voting) lives as pure functions in `src/lib/parliament/` with tests in `parliament.test.ts`; components only render. Why: rules stay testable and UI-free.
+- State is a single `Parliament` object in `useParliament` persisted to localStorage (and shareable via `#p=` URL hash); no backend. Why: a single-player toy needs no accounts.
+- Seat coordinates are rounded in `chamberLayout`. Why: server and browser trig differ slightly and cause hydration mismatches.
