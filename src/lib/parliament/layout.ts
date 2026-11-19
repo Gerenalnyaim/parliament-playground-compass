@@ -237,7 +237,7 @@ function tidy(l: ChamberLayout): ChamberLayout {
     seatRadius: r3(l.seatRadius),
     viewBox: { x: r3(l.viewBox.x), y: r3(l.viewBox.y), w: r3(l.viewBox.w), h: r3(l.viewBox.h) },
     features: l.features.map((f) => ({ ...f, x: r3(f.x), y: r3(f.y), w: r3(f.w), h: r3(f.h) })),
-    labels: l.labels?.map((t) => ({ ...t, x: r3(t.x), y: r3(t.y), size: r3(t.size) })),
+    ...(l.labels ? { labels: l.labels.map((t) => ({ ...t, x: r3(t.x), y: r3(t.y), size: r3(t.size) })) } : {}),
   };
 }
 

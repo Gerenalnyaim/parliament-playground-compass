@@ -1,6 +1,24 @@
 import { profile } from "./issues";
 import { abbreviate, uid } from "./names";
-import type { Parliament, Party } from "./types";
+import { DEFAULT_LABELS } from "./compass";
+import type { CorporateChamber, Parliament, Party } from "./types";
+
+export function defaultCorporate(): CorporateChamber {
+  return {
+    unions: { label: "Unions", seats: 60, affiliations: {} },
+    employers: { label: "Employers", seats: 60, affiliations: {} },
+  };
+}
+
+/** Defaults for fields added after the first version, so old saves keep working. */
+export function parliamentExtras(): Pick<Parliament, "blocs" | "viewMode" | "labels" | "corporate"> {
+  return {
+    blocs: [],
+    viewMode: "parties",
+    labels: { ...DEFAULT_LABELS, spectrum: [...DEFAULT_LABELS.spectrum] },
+    corporate: defaultCorporate(),
+  };
+}
 
 export function makeParty(p: Partial<Party> & Pick<Party, "name" | "color">): Party {
   return {
@@ -30,6 +48,7 @@ const base: Omit<Parliament, "parties" | "name" | "country" | "totalSeats"> = {
   electorate: 0,
   sortMode: "spectrum",
   coalition: [],
+  ...parliamentExtras(),
 };
 
 export function arcadiaPreset(): Parliament {

@@ -1,5 +1,5 @@
 import { profile } from "../issues";
-import { makeParty } from "../presets";
+import { makeParty, parliamentExtras } from "../presets";
 import type { AllocationMethod, ChamberShape, Parliament, Party } from "../types";
 
 /** [name, abbreviation, colour, seats, economic -10..10, social -10..10, ideologies, extra] */
@@ -55,6 +55,7 @@ export function buildChamber(opts: ChamberOptions, rows: Row[]): Parliament {
 
   const gov = new Set(opts.government ?? []);
   return {
+    ...parliamentExtras(),
     name: opts.name,
     country: opts.country,
     totalSeats: total,
