@@ -12,6 +12,15 @@ export interface ChamberLayout {
   viewBox: { x: number; y: number; w: number; h: number };
   /** Decorative features */
   features: { type: "speaker" | "table" | "podium"; x: number; y: number; w: number; h: number }[];
+  /** Text drawn under seat groups (corporatist chamber). */
+  labels?: { x: number; y: number; text: string; size: number }[];
+}
+
+export interface CorporateLayoutInput {
+  unions: number;
+  employers: number;
+  unionsLabel?: string;
+  employersLabel?: string;
 }
 
 const ARCS: Record<"hemicycle" | "horseshoe" | "circle", { start: number; end: number; inner: number }> = {
@@ -149,6 +158,76 @@ function westminster(n: number, govSeats: number, rowsOverride: number): Chamber
   };
 }
 
+/**
+ * Hemicycle for elected members plus two rectangular blocks under its legs:
+ * unions on the left, employers on the right. Seats are returned in the order
+ * elected → unions → employers.
+ */
+function corporatist(n: number, rowsOverride: number, corp: CorporateLayoutInput): ChamberLayout {
+  const base = radial(n, "hemicycle", rowsOverride);
+  const R = 100;
+  const inner = ARCS.hemicycle.inner;
+  const blockW = R * (1 - inner);
+  const hemiPitch = base.seatRadius / 0.42;
+
+  const fit = (m: number) => {
+    let pitch = Math.min(hemiPitch, blockW / 3);
+    let cols = Math.max(1, Math.floor(blockW / pitch));
+    let rows = Math.ceil(m / cols);
+    // Very large blocks get smaller seats rather than towering columns.
+    while (m > 0 && rows > cols * 1.6 + 3 && pitch > 1.5) {
+      pitch *= 0.92;
+      cols = Math.max(1, Math.floor(blockW / pitch));
+      rows = Math.ceil(m / cols);
+    }
+    return { pitch, cols, rows };
+  };
+  const u = Math.max(0, Math.floor(corp.unions));
+  const e = Math.max(0, Math.floor(corp.employers));
+  const fu = fit(u);
+  const fe = fit(e);
+  const pitch = Math.min(fu.pitch, fe.pitch);
+  const cols = Math.max(1, Math.floor(blockW / pitch));
+  const top = Math.max(base.seatRadius, pitch * 0.6) * 2.2;
+
+  const block = (m: number, side: -1 | 1): SeatPos[] => {
+    const out: SeatPos[] = [];
+    const x0 = side === -1 ? -R : R * inner;
+    const used = cols * pitch;
+    const offset = (blockW - used) / 2 + pitch / 2;
+    for (let i = 0; i < m; i++) {
+      const c = i % cols;
+      const r = Math.floor(i / cols);
+      out.push({ x: x0 + offset + c * pitch, y: top + r * pitch });
+    }
+    return out;
+  };
+
+  const unionSeats = block(u, -1);
+  const employerSeats = block(e, 1);
+  const seatRadius = Math.min(base.seatRadius, pitch * 0.42);
+  const rowsDeep = Math.max(Math.ceil(u / cols), Math.ceil(e / cols), 1);
+  const labelSize = Math.max(6, Math.min(10, blockW / 9));
+  const labelY = top + (rowsDeep - 1) * pitch + seatRadius + labelSize * 1.6;
+  const labels: NonNullable<ChamberLayout["labels"]> = [];
+  if (u > 0) labels.push({ x: -R * (1 + inner) / 2, y: labelY, text: (corp.unionsLabel || "Unions").toUpperCase(), size: labelSize });
+  if (e > 0) labels.push({ x: (R * (1 + inner)) / 2, y: labelY, text: (corp.employersLabel || "Employers").toUpperCase(), size: labelSize });
+
+  const all = [...base.seats, ...unionSeats, ...employerSeats];
+  const pad = seatRadius * 1.6;
+  const minX = Math.min(-R, ...all.map((s) => s.x)) - pad;
+  const maxX = Math.max(R, ...all.map((s) => s.x)) + pad;
+  const minY = Math.min(-R, ...all.map((s) => s.y)) - pad;
+  const maxY = Math.max(0, labels.length ? labelY + labelSize * 0.4 : 0, ...all.map((s) => s.y)) + pad;
+  return {
+    seats: all,
+    seatRadius,
+    viewBox: { x: minX, y: minY, w: maxX - minX, h: maxY - minY },
+    features: base.features,
+    labels,
+  };
+}
+
 const r3 = (v: number) => Math.round(v * 1000) / 1000 || 0;
 
 /** Round so server and browser render identical numbers (avoids hydration mismatches). */
@@ -158,6 +237,7 @@ function tidy(l: ChamberLayout): ChamberLayout {
     seatRadius: r3(l.seatRadius),
     viewBox: { x: r3(l.viewBox.x), y: r3(l.viewBox.y), w: r3(l.viewBox.w), h: r3(l.viewBox.h) },
     features: l.features.map((f) => ({ ...f, x: r3(f.x), y: r3(f.y), w: r3(f.w), h: r3(f.h) })),
+    labels: l.labels?.map((t) => ({ ...t, x: r3(t.x), y: r3(t.y), size: r3(t.size) })),
   };
 }
 
@@ -166,8 +246,10 @@ export function chamberLayout(
   shape: ChamberShape,
   rows = 0,
   govSeats = 0,
+  corp?: CorporateLayoutInput,
 ): ChamberLayout {
   const count = Math.max(0, Math.floor(n));
+  if (shape === "corporatist") return tidy(corporatist(count, rows, corp ?? { unions: 0, employers: 0 }));
   if (shape === "classroom") return tidy(classroom(count, rows));
   if (shape === "westminster") return tidy(westminster(count, govSeats, rows));
   return tidy(radial(count, shape, rows));
@@ -179,4 +261,5 @@ export const SHAPE_LABELS: Record<ChamberShape, { label: string; hint: string }>
   circle: { label: "Circle", hint: "Almost closed ring of seats" },
   westminster: { label: "Westminster", hint: "Government faces opposition" },
   classroom: { label: "Classroom", hint: "Rows facing the podium" },
+  corporatist: { label: "Corporatist", hint: "Hemicycle with union and employer blocs" },
 };

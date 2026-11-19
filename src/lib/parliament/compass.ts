@@ -1,5 +1,5 @@
 import { ISSUES } from "./issues";
-import type { CompassPoint, Party, SpectrumRange } from "./types";
+import type { CompassLabels, CompassPoint, Party, SpectrumRange } from "./types";
 
 export const SPECTRUM = [
   "Far-Left",
@@ -10,6 +10,26 @@ export const SPECTRUM = [
   "Right-Wing",
   "Far-Right",
 ] as const;
+
+export const DEFAULT_LABELS: CompassLabels = {
+  spectrum: [...SPECTRUM],
+  left: "Left",
+  right: "Right",
+  top: "Authoritarian",
+  bottom: "Libertarian",
+};
+
+/** Fill any blank custom label with its default. */
+export function resolveLabels(labels?: Partial<CompassLabels> | null): CompassLabels {
+  const pick = (v: string | undefined, d: string) => (v && v.trim() ? v : d);
+  return {
+    spectrum: SPECTRUM.map((d, i) => pick(labels?.spectrum?.[i], d)),
+    left: pick(labels?.left, DEFAULT_LABELS.left),
+    right: pick(labels?.right, DEFAULT_LABELS.right),
+    top: pick(labels?.top, DEFAULT_LABELS.top),
+    bottom: pick(labels?.bottom, DEFAULT_LABELS.bottom),
+  };
+}
 
 export const CENTRE_INDEX = 3;
 /** A spectrum label may span at most this many steps (e.g. Centre-Left → Centre-Right). */
@@ -86,9 +106,9 @@ export function spectrumRangeFor(score: number, spread: number): SpectrumRange {
   return clampSpectrumRange({ from: lo, to: hi }, core);
 }
 
-const step = (i: number): string => SPECTRUM[i] ?? "Centre";
-
-export function formatSpectrum(range: SpectrumRange): string {
+export function formatSpectrum(range: SpectrumRange, labels?: Partial<CompassLabels> | null): string {
+  const names = resolveLabels(labels).spectrum;
+  const step = (i: number): string => names[i] ?? "Centre";
   const { from, to } = clampSpectrumRange(range);
   if (from === to) return step(from);
   // Same side of centre: read from the centre outwards ("Centre-Left to Left-Wing").
@@ -101,17 +121,18 @@ export function partySpectrum(p: Party): SpectrumRange {
   return spectrumRangeFor(spectrumScore(partyCompass(p)), positionSpread(p.positions));
 }
 
-export function partySpectrumLabel(p: Party): string {
-  return formatSpectrum(partySpectrum(p));
+export function partySpectrumLabel(p: Party, labels?: Partial<CompassLabels> | null): string {
+  return formatSpectrum(partySpectrum(p), labels);
 }
 
-export function quadrantName(point: CompassPoint): string {
+export function quadrantName(point: CompassPoint, labels?: Partial<CompassLabels> | null): string {
+  const l = resolveLabels(labels);
   const { x, y } = point;
   if (Math.abs(x) < 1 && Math.abs(y) < 1) return "Centrist";
-  const v = y >= 0 ? "Authoritarian" : "Libertarian";
-  const h = x < 0 ? "Left" : "Right";
-  if (Math.abs(x) < 1) return y >= 0 ? "Authoritarian Centre" : "Libertarian Centre";
-  if (Math.abs(y) < 1) return h === "Left" ? "Economic Left" : "Economic Right";
+  const v = y >= 0 ? l.top : l.bottom;
+  const h = x < 0 ? l.left : l.right;
+  if (Math.abs(x) < 1) return `${v} Centre`;
+  if (Math.abs(y) < 1) return `Economic ${h}`;
   return `${v} ${h}`;
 }
 

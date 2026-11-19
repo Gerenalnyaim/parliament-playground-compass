@@ -1,4 +1,5 @@
-export type ChamberShape = "hemicycle" | "horseshoe" | "circle" | "westminster" | "classroom";
+export type ChamberShape = "hemicycle" | "horseshoe" | "circle" | "westminster" | "classroom" | "corporatist";
+export type ViewMode = "parties" | "blocs";
 export type SeatMode = "manual" | "votes";
 export type AllocationMethod = "dhondt" | "sainte-lague" | "sainte-lague-modified" | "hare";
 export type SortMode = "spectrum" | "seats" | "custom";
@@ -35,6 +36,38 @@ export interface Party {
   manualSpectrum: SpectrumRange;
 }
 
+/** A user-defined alliance of parties, shown as one colour in bloc view. */
+export interface Bloc {
+  id: string;
+  name: string;
+  color: string;
+  ideology: string;
+  partyIds: string[];
+}
+
+/** One of the two appointed groups of the corporatist chamber. */
+export interface CorporateGroup {
+  label: string;
+  seats: number;
+  /** Party id -> seats held by members affiliated with that party. */
+  affiliations: Record<string, number>;
+}
+
+export interface CorporateChamber {
+  unions: CorporateGroup;
+  employers: CorporateGroup;
+}
+
+/** Words used on the compass and spectrum, so users can rename "Left" etc. */
+export interface CompassLabels {
+  /** 7 spectrum steps, far-left to far-right */
+  spectrum: string[];
+  left: string;
+  right: string;
+  top: string;
+  bottom: string;
+}
+
 export interface Parliament {
   name: string;
   country: string;
@@ -52,4 +85,8 @@ export interface Parliament {
   sortMode: SortMode;
   parties: Party[];
   coalition: string[];
+  blocs: Bloc[];
+  viewMode: ViewMode;
+  labels: CompassLabels;
+  corporate: CorporateChamber;
 }
