@@ -2,36 +2,49 @@ import { forwardRef, useMemo } from "react";
 
 import { chamberLayout } from "@/lib/parliament/layout";
 import type { DerivedParliament } from "@/lib/parliament/derive";
-import type { ChamberShape } from "@/lib/parliament/types";
+import { VACANT_COLOR, isSeatDimmed, seatAssignments } from "@/lib/parliament/seating";
+import type { Bloc, ChamberShape } from "@/lib/parliament/types";
 import { cn } from "@/lib/utils";
 
 interface Props {
   derived: DerivedParliament;
+  blocs: Bloc[];
+  coalition: string[];
   shape: ChamberShape;
   rows: number;
-  highlight: string | null;
+  /** Party or bloc id that is hovered or focused. */
+  active: string | null;
   onHover: (id: string | null) => void;
-  onSelect: (id: string) => void;
+  /** Called with the party/bloc id of a clicked seat, or null for an empty seat / background. */
+  onSeatClick: (id: string | null) => void;
   className?: string;
 }
 
 export const ChamberChart = forwardRef<SVGSVGElement, Props>(function ChamberChart(
-  { derived, shape, rows, highlight, onHover, onSelect, className },
+  { derived, blocs, coalition, shape, rows, active, onHover, onSeatClick, className },
   ref,
 ) {
+  const corp = derived.corporate;
   const layout = useMemo(
-    () => chamberLayout(derived.chamberSize, shape, rows, derived.govSeats),
-    [derived.chamberSize, shape, rows, derived.govSeats],
+    () =>
+      chamberLayout(
+        derived.chamberSize,
+        shape,
+        rows,
+        derived.govSeats,
+        corp
+          ? {
+              unions: corp.unions.seats,
+              employers: corp.employers.seats,
+              unionsLabel: corp.unions.label,
+              employersLabel: corp.employers.label,
+            }
+          : undefined,
+      ),
+    [derived.chamberSize, shape, rows, derived.govSeats, corp],
   );
 
-  const assignments = useMemo(() => {
-    const out: { id: string | null; color: string; name: string }[] = [];
-    for (const p of derived.seating) {
-      for (let i = 0; i < p.effectiveSeats; i++) out.push({ id: p.id, color: p.color, name: p.name });
-    }
-    while (out.length < layout.seats.length) out.push({ id: null, color: "var(--seat-empty)", name: "Vacant seat" });
-    return out;
-  }, [derived.seating, layout.seats.length]);
+  const assignments = useMemo(() => seatAssignments(derived, blocs), [derived, blocs]);
 
   const { x, y, w, h } = layout.viewBox;
   const r = layout.seatRadius;
@@ -43,8 +56,11 @@ export const ChamberChart = forwardRef<SVGSVGElement, Props>(function ChamberCha
       viewBox={`${x} ${y} ${w} ${h}`}
       className={cn("h-auto w-full select-none", className)}
       role="img"
-      aria-label={`Parliament diagram with ${derived.chamberSize} seats`}
+      aria-label={`Parliament diagram with ${derived.votingSeats} seats`}
       onMouseLeave={() => onHover(null)}
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onSeatClick(null);
+      }}
     >
       {layout.features.map((f, i) => (
         <rect
@@ -58,9 +74,24 @@ export const ChamberChart = forwardRef<SVGSVGElement, Props>(function ChamberCha
           opacity={f.type === "table" ? 0.35 : 0.85}
         />
       ))}
+      {layout.labels?.map((l) => (
+        <text
+          key={l.text + l.x}
+          x={l.x}
+          y={l.y}
+          textAnchor="middle"
+          fontSize={l.size}
+          fontFamily="var(--font-display)"
+          letterSpacing={l.size * 0.12}
+          fill="var(--ink)"
+          opacity={0.75}
+        >
+          {l.text}
+        </text>
+      ))}
       {layout.seats.map((s, i) => {
-        const a = assignments[i] ?? { id: null, color: "var(--seat-empty)", name: "Vacant seat" };
-        const dim = highlight && a.id !== highlight;
+        const a = assignments[i] ?? { partyId: null, unitId: null, color: VACANT_COLOR, name: "Vacant seat" };
+        const dim = isSeatDimmed(a, active, coalition);
         return (
           <circle
             key={i}
@@ -72,11 +103,14 @@ export const ChamberChart = forwardRef<SVGSVGElement, Props>(function ChamberCha
             strokeWidth={r * 0.12}
             className={cn("seat cursor-pointer", animate && "animate-seat-in")}
             style={{
-              opacity: dim ? 0.18 : 1,
+              opacity: dim ? 0.16 : 1,
               animationDelay: animate ? `${Math.min(i * 1.2, 600)}ms` : undefined,
             }}
-            onMouseEnter={() => onHover(a.id)}
-            onClick={() => a.id && onSelect(a.id)}
+            onMouseEnter={() => onHover(a.unitId)}
+            onClick={(e) => {
+              e.stopPropagation();
+              onSeatClick(a.unitId);
+            }}
           >
             <title>{a.name}</title>
           </circle>

@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
 
 import { abbreviate, randomColor, randomLeader, randomPartyName, uid } from "@/lib/parliament/names";
-import { arcadiaPreset, makeParty } from "@/lib/parliament/presets";
+import { arcadiaPreset, defaultCorporate, makeParty } from "@/lib/parliament/presets";
+import { resolveLabels } from "@/lib/parliament/compass";
 import { profile } from "@/lib/parliament/issues";
-import type { Parliament, Party } from "@/lib/parliament/types";
+import type { Bloc, CorporateGroup, Parliament, Party } from "@/lib/parliament/types";
 
 const STORAGE_KEY = "parliament-simulator:v1";
 
@@ -30,15 +31,34 @@ export function isParliament(v: unknown): v is Parliament {
   );
 }
 
-function normalize(p: Parliament): Parliament {
+/** Fill in fields that older saves, files and links don't have yet. */
+export function normalize(p: Parliament): Parliament {
   const fresh = arcadiaPreset();
+  const corp = defaultCorporate();
+  const group = (g: Partial<CorporateGroup> | undefined, d: CorporateGroup): CorporateGroup => ({
+    label: g?.label ?? d.label,
+    seats: typeof g?.seats === "number" ? g.seats : d.seats,
+    affiliations: { ...(g?.affiliations ?? {}) },
+  });
   return {
     ...fresh,
     ...p,
     coalition: p.coalition ?? [],
+    blocs: (p.blocs ?? []).map((b) => ({ ...b, partyIds: [...(b.partyIds ?? [])] })),
+    viewMode: p.viewMode === "blocs" ? "blocs" : "parties",
+    labels: resolveLabels(p.labels),
+    corporate: {
+      unions: group(p.corporate?.unions, corp.unions),
+      employers: group(p.corporate?.employers, corp.employers),
+    },
     parties: p.parties.map((party) => ({ ...makeParty({ name: party.name, color: party.color }), ...party })),
   };
 }
+
+const withoutKey = (r: Record<string, number>, key: string) => {
+  const { [key]: _drop, ...rest } = r;
+  return rest;
+};
 
 const rand = (min: number, max: number) => Math.round(min + Math.random() * (max - min));
 
@@ -107,6 +127,11 @@ export function useParliament() {
         ...p,
         parties: p.parties.filter((x) => x.id !== id),
         coalition: p.coalition.filter((c) => c !== id),
+        blocs: p.blocs.map((b) => ({ ...b, partyIds: b.partyIds.filter((x) => x !== id) })),
+        corporate: {
+          unions: { ...p.corporate.unions, affiliations: withoutKey(p.corporate.unions.affiliations, id) },
+          employers: { ...p.corporate.employers, affiliations: withoutKey(p.corporate.employers.affiliations, id) },
+        },
       })),
     [],
   );
@@ -148,9 +173,36 @@ export function useParliament() {
     [],
   );
 
+  const upsertBloc = useCallback(
+    (bloc: Bloc) =>
+      setParl((p) => {
+        // A party can only be in one bloc: joining this one removes it from the others.
+        const others = p.blocs
+          .filter((b) => b.id !== bloc.id)
+          .map((b) => ({ ...b, partyIds: b.partyIds.filter((id) => !bloc.partyIds.includes(id)) }));
+        const exists = p.blocs.some((b) => b.id === bloc.id);
+        const blocs = exists
+          ? p.blocs.map((b) => (b.id === bloc.id ? bloc : others.find((o) => o.id === b.id) ?? b))
+          : [...others, bloc];
+        return { ...p, blocs };
+      }),
+    [],
+  );
+
+  const removeBloc = useCallback(
+    (id: string) =>
+      setParl((p) => {
+        const blocs = p.blocs.filter((b) => b.id !== id);
+        return { ...p, blocs, viewMode: blocs.length ? p.viewMode : "parties" };
+      }),
+    [],
+  );
+
   return {
     parl,
     setParl: (p: Parliament) => setParl(normalize(p)),
+    upsertBloc,
+    removeBloc,
     update,
     updateParty,
     addParty,

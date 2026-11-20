@@ -60,6 +60,7 @@
   --color-paper: var(--paper);
   --color-brass: var(--brass);
   --color-seat-empty: var(--seat-empty);
+  --color-seat-independent: var(--seat-independent);
   --color-yes: var(--yes);
   --color-no: var(--no);
   --color-abstain: var(--abstain);
@@ -99,6 +100,7 @@
   --ring: oklch(0.37 0.075 158);
 
   --seat-empty: oklch(0.87 0.012 85);
+  --seat-independent: oklch(0.68 0.015 85);
   --yes: oklch(0.56 0.13 150);
   --no: oklch(0.56 0.19 27);
   --abstain: oklch(0.7 0.02 255);
@@ -147,6 +149,7 @@
   --border: oklch(1 0 0 / 12%);
   --input: oklch(1 0 0 / 16%);
   --seat-empty: oklch(0.35 0.015 255);
+  --seat-independent: oklch(0.55 0.015 255);
 }
 
 @layer base {
