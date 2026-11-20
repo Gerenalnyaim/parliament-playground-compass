@@ -44,6 +44,7 @@ function Index() {
   const { parl, update, updateParty } = store;
   const derived = useMemo(() => deriveParliament(parl), [parl]);
   const [highlight, setHighlight] = useState<string | null>(null);
+  const [focus, setFocus] = useState<string | null>(null);
   const [editing, setEditing] = useState<string | null>(null);
   const [tab, setTab] = useState("parties");
   const chartRef = useRef<SVGSVGElement>(null);
@@ -109,11 +110,13 @@ function Index() {
               <ChamberChart
                 ref={chartRef}
                 derived={derived}
+                blocs={parl.blocs}
+                coalition={parl.coalition}
                 shape={parl.shape}
                 rows={parl.rows}
-                highlight={highlight}
+                active={highlight ?? focus}
                 onHover={setHighlight}
-                onSelect={setEditing}
+                onSeatClick={(id) => setFocus((f) => (id && f !== id ? id : null))}
               />
             </div>
 
