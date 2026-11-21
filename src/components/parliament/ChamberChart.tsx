@@ -82,9 +82,9 @@ export const ChamberChart = forwardRef<SVGSVGElement, Props>(function ChamberCha
           textAnchor="middle"
           fontSize={l.size}
           fontFamily="var(--font-display)"
+          fontWeight={600}
           letterSpacing={l.size * 0.12}
-          fill="var(--ink)"
-          opacity={0.75}
+          fill="var(--foreground)"
         >
           {l.text}
         </text>

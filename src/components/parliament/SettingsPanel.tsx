@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import { Download, FileJson, Link2, Scale, Shuffle, Upload } from "lucide-react";
+import { BookOpen, Download, FileJson, Link2, Scale, Shuffle, Upload } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -10,7 +10,8 @@ import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
 import { encodeShare, isParliament } from "@/hooks/use-parliament";
 import { SHAPE_LABELS, chamberLayout } from "@/lib/parliament/layout";
-import { PRESETS } from "@/lib/parliament/presets";
+import { CorporateEditor } from "@/components/parliament/CorporateEditor";
+import { formatCount } from "@/components/parliament/PartyList";
 import { METHOD_LABELS, scaleSeats } from "@/lib/parliament/seats";
 import type { DerivedParliament } from "@/lib/parliament/derive";
 import type { AllocationMethod, ChamberShape, Parliament, SortMode } from "@/lib/parliament/types";
@@ -21,23 +22,24 @@ interface Props {
   update: (patch: Partial<Parliament>) => void;
   setParl: (p: Parliament) => void;
   onDownloadImage: () => void;
+  onOpenTemplates: () => void;
 }
 
 const MINI_COLORS = ["#c1121f", "#e5383b", "#f4a261", "#1d3557", "#023e8a"];
 
 function ShapeIcon({ shape }: { shape: ChamberShape }) {
-  const l = chamberLayout(30, shape, 0, 16);
+  const l = chamberLayout(30, shape, 0, 16, { unions: 9, employers: 9 });
   const { x, y, w, h } = l.viewBox;
   return (
     <svg viewBox={`${x} ${y} ${w} ${h}`} className="h-10 w-full">
       {l.seats.map((s, i) => (
-        <circle key={i} cx={s.x} cy={s.y} r={l.seatRadius} fill={MINI_COLORS[Math.floor((i / 30) * MINI_COLORS.length)]} />
+        <circle key={i} cx={s.x} cy={s.y} r={l.seatRadius} fill={MINI_COLORS[Math.floor(((i % 30) / 30) * MINI_COLORS.length)]} />
       ))}
     </svg>
   );
 }
 
-export function SettingsPanel({ parl, derived, update, setParl, onDownloadImage }: Props) {
+export function SettingsPanel({ parl, derived, update, setParl, onDownloadImage, onOpenTemplates }: Props) {
   const fileRef = useRef<HTMLInputElement>(null);
 
   const fitSeats = () => {
@@ -163,6 +165,16 @@ export function SettingsPanel({ parl, derived, update, setParl, onDownloadImage 
         )}
       </div>
 
+      {parl.shape === "corporatist" && (
+        <div className="grid gap-2">
+          <Label>Union & employer blocks</Label>
+          <p className="text-xs text-muted-foreground">
+            These seats sit under the hemicycle and count towards the majority. Seats affiliated with a party add to that party's strength.
+          </p>
+          <CorporateEditor parl={parl} derived={derived} update={update} />
+        </div>
+      )}
+
       <div className="grid gap-1.5">
         <Label>Seat order</Label>
         <Select value={parl.sortMode} onValueChange={(v) => update({ sortMode: v as SortMode })}>
@@ -216,6 +228,43 @@ export function SettingsPanel({ parl, derived, update, setParl, onDownloadImage 
               </div>
             </>
           )}
+          <div className="grid grid-cols-2 gap-3">
+            <div className="grid gap-1.5">
+              <Label htmlFor="voters">People who voted</Label>
+              <Input
+                id="voters"
+                type="number"
+                min={0}
+                placeholder="Not set"
+                className="font-mono"
+                value={parl.voters || ""}
+                onChange={(e) => update({ voters: Math.max(0, Math.floor(Number(e.target.value) || 0)) })}
+              />
+            </div>
+            <div className="grid gap-1.5">
+              <Label htmlFor="electorate">Eligible voters</Label>
+              <Input
+                id="electorate"
+                type="number"
+                min={0}
+                placeholder="Not set"
+                className="font-mono"
+                value={parl.electorate || ""}
+                onChange={(e) => update({ electorate: Math.max(0, Math.floor(Number(e.target.value) || 0)) })}
+              />
+            </div>
+            {parl.voters > 0 && (
+              <p className="col-span-2 text-sm text-muted-foreground">
+                {formatCount(parl.voters)} votes cast
+                {parl.electorate > 0 && (
+                  <>
+                    {" "}· turnout <span className="font-mono font-semibold text-foreground">{Math.min(100, (parl.voters / parl.electorate) * 100).toFixed(1)}%</span>
+                  </>
+                )}
+                {" "}· about {formatCount(Math.round(parl.voters / Math.max(1, parl.totalSeats)))} votes per seat
+              </p>
+            )}
+          </div>
           <Button variant="outline" onClick={snapElection}><Shuffle /> Call a snap election</Button>
         </div>
       </div>
@@ -242,24 +291,8 @@ export function SettingsPanel({ parl, derived, update, setParl, onDownloadImage 
       </div>
 
       <div className="rule-double pt-5">
-        <h3 className="mb-3 font-display text-lg font-semibold">Start from an example</h3>
-        <div className="grid gap-2">
-          {PRESETS.map((p) => (
-            <Button
-              key={p.id}
-              variant="ghost"
-              className="justify-start border border-border bg-card"
-              onClick={() => {
-                if (!confirm(`Replace your current parliament with “${p.label}”?`)) return;
-                setParl(p.make());
-                toast.success(`Loaded ${p.label}`);
-              }}
-            >
-              {p.label}
-            </Button>
-          ))}
-        </div>
-        <p className="mt-2 text-xs text-muted-foreground">Positions for real parties are rough estimates.</p>
+        <h3 className="mb-3 font-display text-lg font-semibold">Start from a template</h3>
+        <Button variant="outline" className="w-full" onClick={onOpenTemplates}><BookOpen /> Browse modern, historical & fictional parliaments</Button>
       </div>
     </div>
   );

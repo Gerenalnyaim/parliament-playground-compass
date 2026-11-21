@@ -39,7 +39,7 @@ export function VotePanel({ parl, derived }: { parl: Parliament; derived: Derive
     (t, v) => ({ ...t, [v.choice]: t[v.choice] + v.party.effectiveSeats }),
     { yes: 0, no: 0, abstain: 0 },
   );
-  const passed = billPasses(tally, parl.totalSeats, rule);
+  const passed = billPasses(tally, derived.votingSeats, rule);
   const total = Math.max(1, tally.yes + tally.no + tally.abstain);
   const direction = proposal < statusQuo ? issue.min : issue.max;
 

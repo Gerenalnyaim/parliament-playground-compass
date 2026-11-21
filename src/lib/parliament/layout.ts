@@ -12,6 +12,10 @@ export interface ChamberLayout {
   viewBox: { x: number; y: number; w: number; h: number };
   /** Decorative features */
   features: { type: "speaker" | "table" | "podium"; x: number; y: number; w: number; h: number }[];
+  /** Radii of the seat rows (radial shapes only), used to line blocks up with the arc. */
+  rowRadii?: number[];
+  /** Distance between rows (radial shapes only). */
+  pitch?: number;
   /** Text drawn under seat groups (corporatist chamber). */
   labels?: { x: number; y: number; text: string; size: number }[];
 }
@@ -99,6 +103,8 @@ function radial(n: number, shape: "hemicycle" | "horseshoe" | "circle", rowsOver
     seatRadius,
     viewBox: { x: minX, y: minY, w: maxX - minX, h: maxY - minY },
     features,
+    rowRadii: geo.radii.map((r) => r * R),
+    pitch: geo.spacing * R,
   };
 }
 
@@ -160,58 +166,38 @@ function westminster(n: number, govSeats: number, rowsOverride: number): Chamber
 
 /**
  * Hemicycle for elected members plus two rectangular blocks under its legs:
- * unions on the left, employers on the right. Seats are returned in the order
- * elected → unions → employers.
+ * unions on the left, employers on the right. Each block column sits exactly
+ * under one row of the arc, so the blocks line up with the bottom seats.
+ * Seats are returned in the order elected → unions → employers.
  */
 function corporatist(n: number, rowsOverride: number, corp: CorporateLayoutInput): ChamberLayout {
   const base = radial(n, "hemicycle", rowsOverride);
   const R = 100;
-  const inner = ARCS.hemicycle.inner;
-  const blockW = R * (1 - inner);
-  const hemiPitch = base.seatRadius / 0.42;
+  const radii = base.rowRadii ?? [R];
+  const pitch = base.pitch ?? 10;
+  const cols = radii.length;
+  const top = pitch * 1.5;
 
-  const fit = (m: number) => {
-    let pitch = Math.min(hemiPitch, blockW / 3);
-    let cols = Math.max(1, Math.floor(blockW / pitch));
-    let rows = Math.ceil(m / cols);
-    // Very large blocks get smaller seats rather than towering columns.
-    while (m > 0 && rows > cols * 1.6 + 3 && pitch > 1.5) {
-      pitch *= 0.92;
-      cols = Math.max(1, Math.floor(blockW / pitch));
-      rows = Math.ceil(m / cols);
-    }
-    return { pitch, cols, rows };
-  };
   const u = Math.max(0, Math.floor(corp.unions));
   const e = Math.max(0, Math.floor(corp.employers));
-  const fu = fit(u);
-  const fe = fit(e);
-  const pitch = Math.min(fu.pitch, fe.pitch);
-  const cols = Math.max(1, Math.floor(blockW / pitch));
-  const top = Math.max(base.seatRadius, pitch * 0.6) * 2.2;
 
-  const block = (m: number, side: -1 | 1): SeatPos[] => {
-    const out: SeatPos[] = [];
-    const x0 = side === -1 ? -R : R * inner;
-    const used = cols * pitch;
-    const offset = (blockW - used) / 2 + pitch / 2;
-    for (let i = 0; i < m; i++) {
-      const c = i % cols;
-      const r = Math.floor(i / cols);
-      out.push({ x: x0 + offset + c * pitch, y: top + r * pitch });
-    }
-    return out;
-  };
+  // Columns ordered left → right on screen.
+  const leftXs = [...radii].reverse().map((r) => -r);
+  const rightXs = radii.map((r) => r);
+  const block = (m: number, xs: number[]): SeatPos[] =>
+    Array.from({ length: m }, (_, i) => ({ x: xs[i % cols] ?? 0, y: top + Math.floor(i / cols) * pitch }));
 
-  const unionSeats = block(u, -1);
-  const employerSeats = block(e, 1);
-  const seatRadius = Math.min(base.seatRadius, pitch * 0.42);
+  const unionSeats = block(u, leftXs);
+  const employerSeats = block(e, rightXs);
+  const seatRadius = base.seatRadius;
   const rowsDeep = Math.max(Math.ceil(u / cols), Math.ceil(e / cols), 1);
-  const labelSize = Math.max(6, Math.min(10, blockW / 9));
-  const labelY = top + (rowsDeep - 1) * pitch + seatRadius + labelSize * 1.6;
+  const blockW = Math.max(pitch, (radii[cols - 1] ?? R) - (radii[0] ?? 0) + pitch);
+  const labelSize = Math.max(6, Math.min(11, blockW / 7));
+  const labelY = top + (rowsDeep - 1) * pitch + seatRadius + labelSize * 1.5;
+  const mid = ((radii[0] ?? 0) + (radii[cols - 1] ?? R)) / 2;
   const labels: NonNullable<ChamberLayout["labels"]> = [];
-  if (u > 0) labels.push({ x: -R * (1 + inner) / 2, y: labelY, text: (corp.unionsLabel || "Unions").toUpperCase(), size: labelSize });
-  if (e > 0) labels.push({ x: (R * (1 + inner)) / 2, y: labelY, text: (corp.employersLabel || "Employers").toUpperCase(), size: labelSize });
+  if (u > 0) labels.push({ x: -mid, y: labelY, text: (corp.unionsLabel || "Unions").toUpperCase(), size: labelSize });
+  if (e > 0) labels.push({ x: mid, y: labelY, text: (corp.employersLabel || "Employers").toUpperCase(), size: labelSize });
 
   const all = [...base.seats, ...unionSeats, ...employerSeats];
   const pad = seatRadius * 1.6;

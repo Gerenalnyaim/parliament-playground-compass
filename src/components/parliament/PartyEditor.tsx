@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Copy, Dices, RotateCcw, Search, Sparkles, Trash2, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Copy, Dices, GripVertical, RotateCcw, Search, Sparkles, Trash2, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -14,12 +14,13 @@ import { ISSUES, profile } from "@/lib/parliament/issues";
 import { IDEOLOGIES, IDEOLOGY_BY_NAME, IDEOLOGY_GROUPS } from "@/lib/parliament/ideologies";
 import {
   MAX_SPECTRUM_SPAN,
-  SPECTRUM,
   autoCompass,
   clampSpectrumRange,
   partySpectrum,
   quadrantName,
+  resolveLabels,
 } from "@/lib/parliament/compass";
+import { moveItem } from "@/lib/parliament/ideology-order";
 import type { DerivedParty } from "@/lib/parliament/derive";
 import { abbreviate } from "@/lib/parliament/names";
 import type { Parliament, Party } from "@/lib/parliament/types";
@@ -84,7 +85,10 @@ function EditorBody({
   onDuplicate: () => void;
 }) {
   const [query, setQuery] = useState("");
+  const [dragIdx, setDragIdx] = useState<number | null>(null);
   const range = partySpectrum(party);
+  const SPECTRUM = resolveLabels(parl.labels).spectrum;
+  const moveIdeology = (from: number, to: number) => onChange({ ideologies: moveItem(party.ideologies, from, to) });
 
   const filteredGroups = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -161,6 +165,18 @@ function EditorBody({
               <Label htmlFor="pleader">Leader</Label>
               <Input id="pleader" value={party.leader} placeholder="Optional" onChange={(e) => onChange({ leader: e.target.value })} />
             </div>
+          </div>
+          <div className="grid gap-1.5">
+            <Label htmlFor="pmembers">Party members</Label>
+            <Input
+              id="pmembers"
+              type="number"
+              min={0}
+              placeholder="Unknown"
+              value={party.members || ""}
+              onChange={(e) => onChange({ members: Math.max(0, Math.floor(Number(e.target.value) || 0)) })}
+              className="font-mono"
+            />
           </div>
           <div className="grid gap-1.5">
             <Label>Colour</Label>
@@ -259,7 +275,7 @@ function EditorBody({
               >
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
-                  {SPECTRUM.map((s, i) => <SelectItem key={s} value={String(i)}>{s}</SelectItem>)}
+                  {SPECTRUM.map((s, i) => <SelectItem key={i} value={String(i)}>{s}</SelectItem>)}
                 </SelectContent>
               </Select>
             </div>
@@ -273,16 +289,16 @@ function EditorBody({
                 <SelectContent>
                   {SPECTRUM.map((s, i) =>
                     Math.abs(i - party.manualSpectrum.from) <= MAX_SPECTRUM_SPAN ? (
-                      <SelectItem key={s} value={String(i)}>{s}</SelectItem>
+                      <SelectItem key={i} value={String(i)}>{s}</SelectItem>
                     ) : null,
                   )}
                 </SelectContent>
               </Select>
             </div>
-            <p className="col-span-2 text-xs text-muted-foreground">A label can span at most two steps, e.g. Centre-Left to Centre-Right.</p>
+            <p className="col-span-2 text-xs text-muted-foreground">A label can span at most two steps, e.g. {SPECTRUM[2]} to {SPECTRUM[4]}.</p>
           </div>
         ) : (
-          <SpectrumBar range={range} />
+          <SpectrumBar range={range} labels={SPECTRUM} />
         )}
       </Section>
 
@@ -307,7 +323,7 @@ function EditorBody({
           <dl className="grid gap-2 text-sm">
             <div>
               <dt className="eyebrow">Placement</dt>
-              <dd className="font-medium">{quadrantName(party.point)}</dd>
+              <dd className="font-medium">{quadrantName(party.point, parl.labels)}</dd>
             </div>
             <div className="font-mono text-xs">
               <div>Economic {party.point.x.toFixed(1)}</div>
@@ -324,18 +340,38 @@ function EditorBody({
 
       <Section title={`Ideologies · ${party.ideologies.length}`}>
         {party.ideologies.length > 0 && (
-          <div className="mb-3 flex flex-wrap gap-1.5">
-            {party.ideologies.map((i) => (
-              <button
-                key={i}
-                type="button"
-                onClick={() => toggleIdeology(i)}
-                className="inline-flex items-center gap-1 rounded-full bg-primary px-2.5 py-1 text-xs font-medium text-primary-foreground"
-              >
-                {i} <X className="h-3 w-3" />
-              </button>
-            ))}
-          </div>
+          <>
+            <ol className="mb-1.5 flex flex-wrap gap-1.5">
+              {party.ideologies.map((name, idx) => (
+                <li
+                  key={name}
+                  draggable
+                  onDragStart={() => setDragIdx(idx)}
+                  onDragOver={(e) => e.preventDefault()}
+                  onDrop={() => {
+                    if (dragIdx !== null && dragIdx !== idx) moveIdeology(dragIdx, idx);
+                    setDragIdx(null);
+                  }}
+                  onDragEnd={() => setDragIdx(null)}
+                  data-dragging={dragIdx === idx}
+                  className="inline-flex cursor-grab items-center rounded-full bg-primary py-0.5 pl-1 pr-0.5 text-xs font-medium text-primary-foreground data-[dragging=true]:opacity-50"
+                >
+                  <GripVertical className="h-3 w-3 opacity-60" aria-hidden />
+                  <button type="button" aria-label={`Move ${name} earlier`} disabled={idx === 0} onClick={() => moveIdeology(idx, idx - 1)} className="rounded-full p-0.5 disabled:opacity-30">
+                    <ChevronLeft className="h-3 w-3" />
+                  </button>
+                  <span className="px-0.5">{name}</span>
+                  <button type="button" aria-label={`Move ${name} later`} disabled={idx === party.ideologies.length - 1} onClick={() => moveIdeology(idx, idx + 1)} className="rounded-full p-0.5 disabled:opacity-30">
+                    <ChevronRight className="h-3 w-3" />
+                  </button>
+                  <button type="button" aria-label={`Remove ${name}`} onClick={() => toggleIdeology(name)} className="rounded-full p-0.5 hover:bg-primary-foreground/20">
+                    <X className="h-3 w-3" />
+                  </button>
+                </li>
+              ))}
+            </ol>
+            <p className="mb-3 text-[0.68rem] text-muted-foreground">Drag or use the arrows to change the order. The first ideology is shown first under the party name.</p>
+          </>
         )}
         <div className="relative mb-3">
           <Search className="pointer-events-none absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
@@ -429,20 +465,20 @@ function EditorBody({
   );
 }
 
-function SpectrumBar({ range }: { range: { from: number; to: number } }) {
+function SpectrumBar({ range, labels }: { range: { from: number; to: number }; labels: string[] }) {
   return (
     <div>
       <div className="grid grid-cols-7 gap-1">
-        {SPECTRUM.map((s, i) => (
+        {labels.map((s, i) => (
           <div
-            key={s}
+            key={i}
             data-active={i >= range.from && i <= range.to}
             className="h-2.5 rounded-sm bg-muted data-[active=true]:bg-primary"
           />
         ))}
       </div>
       <div className="mt-1.5 grid grid-cols-7 gap-1 text-center text-[0.6rem] leading-tight text-muted-foreground">
-        {SPECTRUM.map((s) => <span key={s}>{s}</span>)}
+        {labels.map((s, i) => <span key={i} className="break-words">{s}</span>)}
       </div>
     </div>
   );

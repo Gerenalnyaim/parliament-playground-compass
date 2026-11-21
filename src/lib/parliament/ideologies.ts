@@ -343,6 +343,7 @@ const MORE: Ideology[] = [
   ]),
   ...I("Social democratic & Progressive", [
     ["Left-conservatism", -4, 4],
+    ["Anti-neoliberalism", -6, 0],
     ["Blue Labour", -3.5, 4],
     ["Social patriotism", -4, 4],
     ["Gandhism", -3, -4],
@@ -376,6 +377,7 @@ const MORE: Ideology[] = [
     ["Techno-progressivism", -1, -4],
     ["Bleeding-heart libertarianism", 4, -6],
     ["Anti-communism", 5, 5],
+    ["Statism", 0, 7],
   ]),
   ...I("Conservative & Christian", [
     ["Red Toryism", -2, 5],

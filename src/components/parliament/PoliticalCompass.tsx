@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 
 import { cn } from "@/lib/utils";
-import type { CompassPoint } from "@/lib/parliament/types";
+import type { CompassLabels, CompassPoint } from "@/lib/parliament/types";
 
 export interface CompassDot {
   id: string;
@@ -18,12 +18,13 @@ interface Props {
   onSelect?: (id: string) => void;
   highlight?: string | null;
   compact?: boolean;
+  labels?: Pick<CompassLabels, "left" | "right" | "top" | "bottom">;
   className?: string;
 }
 
 const S = 200; // svg units, compass spans -100..100
 
-export function PoliticalCompass({ dots, onMove, onSelect, highlight, compact, className }: Props) {
+export function PoliticalCompass({ dots, onMove, onSelect, highlight, compact, labels, className }: Props) {
   const svgRef = useRef<SVGSVGElement>(null);
   const [dragging, setDragging] = useState<string | null>(null);
 
@@ -71,10 +72,10 @@ export function PoliticalCompass({ dots, onMove, onSelect, highlight, compact, c
 
       {!compact && (
         <g fontFamily="var(--font-mono)" fontSize={6.5} fill="var(--ink)" letterSpacing={0.8} textAnchor="middle">
-          <text x={0} y={-106}>AUTHORITARIAN</text>
-          <text x={0} y={112}>LIBERTARIAN</text>
-          <text x={-106} y={0} transform="rotate(-90 -106 0)">LEFT</text>
-          <text x={106} y={0} transform="rotate(90 106 0)">RIGHT</text>
+          <text x={0} y={-106}>{(labels?.top ?? "Authoritarian").toUpperCase()}</text>
+          <text x={0} y={112}>{(labels?.bottom ?? "Libertarian").toUpperCase()}</text>
+          <text x={-106} y={0} transform="rotate(-90 -106 0)">{(labels?.left ?? "Left").toUpperCase()}</text>
+          <text x={106} y={0} transform="rotate(90 106 0)">{(labels?.right ?? "Right").toUpperCase()}</text>
         </g>
       )}
 

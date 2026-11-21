@@ -32,7 +32,7 @@ export function CoalitionPanel({ parl, derived, onToggle, onSet }: Props) {
             <div className="eyebrow">Proposed government</div>
             <div className="mt-1 font-display text-3xl font-semibold">
               {seats}
-              <span className="text-base font-normal text-muted-foreground"> / {parl.totalSeats} seats</span>
+              <span className="text-base font-normal text-muted-foreground"> / {derived.votingSeats} seats</span>
             </div>
           </div>
           <div
@@ -118,7 +118,7 @@ export function CoalitionPanel({ parl, derived, onToggle, onSet }: Props) {
 }
 
 export function SeatBar({ derived }: { derived: DerivedParliament }) {
-  const total = Math.max(derived.chamberSize, 1);
+  const total = Math.max(derived.votingSeats, derived.chamberSize, 1);
   const parties = [...derived.parties]
     .filter((p) => p.effectiveSeats > 0)
     .sort((a, b) => Number(b.inCoalition) - Number(a.inCoalition) || a.score - b.score);
