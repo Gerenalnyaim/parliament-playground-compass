@@ -22,7 +22,7 @@ interface Props {
   update: (patch: Partial<Parliament>) => void;
   setParl: (p: Parliament) => void;
   onDownloadImage: () => void;
-  onOpenTemplates: () => void;
+  onOpenTemplates?: () => void;
 }
 
 const MINI_COLORS = ["#c1121f", "#e5383b", "#f4a261", "#1d3557", "#023e8a"];
@@ -290,10 +290,12 @@ export function SettingsPanel({ parl, derived, update, setParl, onDownloadImage,
         />
       </div>
 
-      <div className="rule-double pt-5">
-        <h3 className="mb-3 font-display text-lg font-semibold">Start from a template</h3>
-        <Button variant="outline" className="w-full" onClick={onOpenTemplates}><BookOpen /> Browse modern, historical & fictional parliaments</Button>
-      </div>
+      {onOpenTemplates && (
+        <div className="rule-double pt-5">
+          <h3 className="mb-3 font-display text-lg font-semibold">Start from a template</h3>
+          <Button variant="outline" className="w-full" onClick={onOpenTemplates}><BookOpen /> Browse modern, historical & fictional parliaments</Button>
+        </div>
+      )}
     </div>
   );
 }
