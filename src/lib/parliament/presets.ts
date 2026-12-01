@@ -1,3 +1,4 @@
+import { defaultGovernment } from "./government";
 import { profile } from "./issues";
 import { abbreviate, uid } from "./names";
 import { DEFAULT_LABELS } from "./compass";
@@ -11,12 +12,13 @@ export function defaultCorporate(): CorporateChamber {
 }
 
 /** Defaults for fields added after the first version, so old saves keep working. */
-export function parliamentExtras(): Pick<Parliament, "blocs" | "viewMode" | "labels" | "corporate"> {
+export function parliamentExtras(): Pick<Parliament, "blocs" | "viewMode" | "labels" | "corporate" | "government"> {
   return {
     blocs: [],
     viewMode: "parties",
     labels: { ...DEFAULT_LABELS, spectrum: [...DEFAULT_LABELS.spectrum] },
     corporate: defaultCorporate(),
+    government: defaultGovernment(),
   };
 }
 

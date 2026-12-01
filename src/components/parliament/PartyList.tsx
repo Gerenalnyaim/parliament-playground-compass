@@ -5,6 +5,7 @@ import { PartyHeading } from "@/components/parliament/PartyHeading";
 import type { DerivedParliament } from "@/lib/parliament/derive";
 import type { Parliament } from "@/lib/parliament/types";
 import { cn } from "@/lib/utils";
+import { approxVotes } from "@/lib/parliament/votes-estimate";
 
 interface Props {
   parl: Parliament;
@@ -63,7 +64,7 @@ export function PartyList({ parl, derived, highlight, onHover, onEdit, onAdd, on
                 <PartyHeading name={p.name} spectrumLabel={p.spectrumLabel} ideologies={p.ideologies} />
                 {(p.leader || p.members > 0) && (
                   <div className="mt-1 text-[0.68rem] text-muted-foreground">
-                    {[p.leader && `Led by ${p.leader}`, p.members > 0 && `${formatCount(p.members)} members`].filter(Boolean).join(" · ")}
+                    {[p.leader && `Led by ${p.leader}`, p.members > 0 && `${formatCount(p.members)} Members`].filter(Boolean).join(" · ")}
                   </div>
                 )}
               </button>
@@ -73,9 +74,9 @@ export function PartyList({ parl, derived, highlight, onHover, onEdit, onAdd, on
                   <div className="mt-1 font-mono text-[0.68rem] text-muted-foreground">
                     {parl.seatMode === "votes" ? `${p.votes.toFixed(1)}% votes` : `${share.toFixed(1)}%`}
                   </div>
-                  {parl.voters > 0 && totalVotes > 0 && (
+                  {parl.voters > 0 && (
                     <div className="font-mono text-[0.62rem] text-muted-foreground">
-                      ≈ {formatCount(Math.round((p.votes / totalVotes) * parl.voters))} votes
+                      ≈ {formatCount(approxVotes(parl, p, derived))} votes
                     </div>
                   )}
                   {p.corporateSeats > 0 && (
@@ -99,8 +100,7 @@ export function PartyList({ parl, derived, highlight, onHover, onEdit, onAdd, on
   );
 }
 
+/** Full number with dots between thousands, e.g. 7.381.964. */
 export function formatCount(n: number): string {
-  if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(n >= 10_000_000 ? 0 : 1)}M`;
-  if (n >= 10_000) return `${Math.round(n / 1000)}k`;
-  return n.toLocaleString("en-US");
+  return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
 }

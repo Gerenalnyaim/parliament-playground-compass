@@ -89,4 +89,22 @@ export interface Parliament {
   viewMode: ViewMode;
   labels: CompassLabels;
   corporate: CorporateChamber;
+  government: Government;
+}
+
+/** One post in the government: a ministry, the presidency, etc. */
+export interface GovPost {
+  id: string;
+  title: string;
+  /** Party holding the post (null = vacant / independent). */
+  partyId: string | null;
+  /** Optional name of the office holder. */
+  holder: string;
+  /** Optional portrait as a small data URL. */
+  portrait: string;
+}
+
+export interface Government {
+  system: string;
+  posts: GovPost[];
 }

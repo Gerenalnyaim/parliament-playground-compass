@@ -192,7 +192,9 @@ function corporatist(n: number, rowsOverride: number, corp: CorporateLayoutInput
   const seatRadius = base.seatRadius;
   const rowsDeep = Math.max(Math.ceil(u / cols), Math.ceil(e / cols), 1);
   const blockW = Math.max(pitch, (radii[cols - 1] ?? R) - (radii[0] ?? 0) + pitch);
-  const labelSize = Math.max(6, Math.min(11, blockW / 7));
+  // Shrink long names so they always fit inside their block (≈0.85em per uppercase char incl. spacing).
+  const longest = Math.max(1, (corp.unionsLabel || "Unions").length, (corp.employersLabel || "Employers").length);
+  const labelSize = Math.max(2, Math.min(11, blockW / 7, blockW / (longest * 0.85)));
   const labelY = top + (rowsDeep - 1) * pitch + seatRadius + labelSize * 1.5;
   const mid = ((radii[0] ?? 0) + (radii[cols - 1] ?? R)) / 2;
   const labels: NonNullable<ChamberLayout["labels"]> = [];

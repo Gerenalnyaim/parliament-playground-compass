@@ -4,6 +4,7 @@ import { abbreviate, randomColor, randomLeader, randomPartyName, uid } from "@/l
 import { arcadiaPreset, defaultCorporate, makeParty } from "@/lib/parliament/presets";
 import { resolveLabels } from "@/lib/parliament/compass";
 import { profile } from "@/lib/parliament/issues";
+import { normalizeGovernment } from "@/lib/parliament/government";
 import type { Bloc, CorporateGroup, Parliament, Party } from "@/lib/parliament/types";
 
 const STORAGE_KEY = "parliament-simulator:v1";
@@ -51,6 +52,7 @@ export function normalize(p: Parliament): Parliament {
       unions: group(p.corporate?.unions, corp.unions),
       employers: group(p.corporate?.employers, corp.employers),
     },
+    government: normalizeGovernment(p.government),
     parties: p.parties.map((party) => ({ ...makeParty({ name: party.name, color: party.color }), ...party })),
   };
 }
@@ -127,6 +129,7 @@ export function useParliament() {
         ...p,
         parties: p.parties.filter((x) => x.id !== id),
         coalition: p.coalition.filter((c) => c !== id),
+        government: { ...p.government, posts: p.government.posts.map((g) => (g.partyId === id ? { ...g, partyId: null } : g)) },
         blocs: p.blocs.map((b) => ({ ...b, partyIds: b.partyIds.filter((x) => x !== id) })),
         corporate: {
           unions: { ...p.corporate.unions, affiliations: withoutKey(p.corporate.unions.affiliations, id) },
