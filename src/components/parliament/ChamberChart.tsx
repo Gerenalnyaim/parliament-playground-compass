@@ -59,7 +59,10 @@ export const ChamberChart = forwardRef<SVGSVGElement, Props>(function ChamberCha
       aria-label={`Parliament diagram with ${derived.votingSeats} seats`}
       onMouseLeave={() => onHover(null)}
       onClick={(e) => {
-        if (e.target === e.currentTarget) onSeatClick(null);
+        if (e.target === e.currentTarget) {
+          onHover(null);
+          onSeatClick(null);
+        }
       }}
     >
       {layout.features.map((f, i) => (
@@ -75,6 +78,7 @@ export const ChamberChart = forwardRef<SVGSVGElement, Props>(function ChamberCha
           className="cursor-pointer"
           onClick={(e) => {
             e.stopPropagation();
+            onHover(null);
             onSeatClick(null);
           }}
         />
@@ -111,9 +115,12 @@ export const ChamberChart = forwardRef<SVGSVGElement, Props>(function ChamberCha
               opacity: dim ? 0.16 : 1,
               animationDelay: animate ? `${Math.min(i * 1.2, 600)}ms` : undefined,
             }}
-            onMouseEnter={() => onHover(a.unitId)}
+            onPointerEnter={(e) => {
+              if (e.pointerType !== "touch") onHover(a.unitId);
+            }}
             onClick={(e) => {
               e.stopPropagation();
+              onHover(null);
               onSeatClick(a.unitId);
             }}
           >
