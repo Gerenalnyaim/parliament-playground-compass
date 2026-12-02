@@ -72,6 +72,11 @@ export const ChamberChart = forwardRef<SVGSVGElement, Props>(function ChamberCha
           rx={Math.min(f.w, f.h) * 0.25}
           fill={f.type === "table" ? "var(--brass)" : "var(--primary)"}
           opacity={f.type === "table" ? 0.35 : 0.85}
+          className="cursor-pointer"
+          onClick={(e) => {
+            e.stopPropagation();
+            onSeatClick(null);
+          }}
         />
       ))}
       {layout.labels?.map((l) => (

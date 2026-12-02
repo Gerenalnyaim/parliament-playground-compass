@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useRef, useState } from "react";
-import { Landmark, RotateCcw } from "lucide-react";
+import { BookOpen, FolderOpen, Landmark, LayoutList, RotateCcw, Table2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -12,6 +12,14 @@ import { PoliticalCompass } from "@/components/parliament/PoliticalCompass";
 import { PartyHeading } from "@/components/parliament/PartyHeading";
 import { SettingsPanel } from "@/components/parliament/SettingsPanel";
 import { VotePanel } from "@/components/parliament/VotePanel";
+import { BlocsPanel } from "@/components/parliament/BlocsPanel";
+import { GovernmentPanel } from "@/components/parliament/GovernmentPanel";
+import { LabelsEditor } from "@/components/parliament/LabelsEditor";
+import { PartyTable } from "@/components/parliament/PartyTable";
+import { SavesDialog } from "@/components/parliament/SavesDialog";
+import { TemplatesDialog } from "@/components/parliament/TemplatesDialog";
+import { useSaves } from "@/hooks/use-saves";
+import { toast } from "sonner";
 import { randomParty, useParliament } from "@/hooks/use-parliament";
 import { deriveParliament } from "@/lib/parliament/derive";
 import { makeParty } from "@/lib/parliament/presets";
@@ -48,6 +56,15 @@ function Index() {
   const [editing, setEditing] = useState<string | null>(null);
   const [tab, setTab] = useState("parties");
   const chartRef = useRef<SVGSVGElement>(null);
+  const saves = useSaves();
+  const [savesOpen, setSavesOpen] = useState(false);
+  const [templatesOpen, setTemplatesOpen] = useState(false);
+  const [partyView, setPartyView] = useState<"cards" | "table">("cards");
+  const loadParl = (p: typeof parl) => {
+    store.setParl(p);
+    setFocus(null);
+    setHighlight(null);
+  };
 
   const editingParty = derived.parties.find((p) => p.id === editing) ?? null;
   const largest = [...derived.parties].sort((a, b) => b.effectiveSeats - a.effectiveSeats)[0];
@@ -94,6 +111,10 @@ function Index() {
             <div className="eyebrow">Parliament Simulator</div>
             <div className="truncate font-display text-lg font-semibold leading-tight">{parl.country}</div>
           </div>
+          <div className="ml-auto flex shrink-0 gap-2">
+            <Button variant="outline" size="sm" onClick={() => setTemplatesOpen(true)}><BookOpen /> <span className="hidden sm:inline">Templates</span></Button>
+            <Button size="sm" onClick={() => setSavesOpen(true)}><FolderOpen /> <span className="hidden sm:inline">My parliaments</span></Button>
+          </div>
         </div>
       </header>
 
@@ -111,7 +132,7 @@ function Index() {
                 ref={chartRef}
                 derived={derived}
                 blocs={parl.blocs}
-                coalition={parl.coalition}
+                coalition={tab === "coalition" ? parl.coalition : []}
                 shape={parl.shape}
                 rows={parl.rows}
                 active={highlight ?? focus}
@@ -128,10 +149,11 @@ function Index() {
                   {derived.seating.map((p) => (
                     <li
                       key={p.id}
-                      className="flex cursor-pointer items-center gap-1.5 text-sm"
+                      className="flex cursor-pointer items-center gap-1.5 text-sm transition-opacity"
+                      style={{ opacity: focus && focus !== p.id ? 0.3 : 1 }}
                       onMouseEnter={() => setHighlight(p.id)}
                       onMouseLeave={() => setHighlight(null)}
-                      onClick={() => setEditing(p.id)}
+                      onClick={() => setFocus((f) => (f === p.id ? null : p.id))}
                     >
                       <span className="h-3 w-3 rounded-full" style={{ background: p.color }} />
                       <span className="font-medium">{p.abbreviation}</span>
@@ -158,15 +180,23 @@ function Index() {
 
         <section>
           <Tabs value={tab} onValueChange={setTab}>
-            <TabsList className="mb-4 grid h-auto w-full grid-cols-5 bg-secondary p-1">
+            <TabsList className="mb-4 grid h-auto w-full grid-cols-3 bg-secondary sm:grid-cols-6 p-1">
               <TabsTrigger value="parties" className="px-1 text-xs sm:text-sm">Parties</TabsTrigger>
               <TabsTrigger value="compass" className="px-1 text-xs sm:text-sm">Compass</TabsTrigger>
-              <TabsTrigger value="government" className="px-1 text-xs sm:text-sm">Coalition</TabsTrigger>
+              <TabsTrigger value="coalition" className="px-1 text-xs sm:text-sm">Coalition</TabsTrigger>
+              <TabsTrigger value="government" className="px-1 text-xs sm:text-sm">Government</TabsTrigger>
               <TabsTrigger value="vote" className="px-1 text-xs sm:text-sm">Vote</TabsTrigger>
               <TabsTrigger value="chamber" className="px-1 text-xs sm:text-sm">Chamber</TabsTrigger>
             </TabsList>
 
             <TabsContent value="parties">
+              <div className="mb-3 flex justify-end gap-1">
+                <Button size="sm" variant={partyView === "cards" ? "secondary" : "ghost"} onClick={() => setPartyView("cards")}><LayoutList /> Cards</Button>
+                <Button size="sm" variant={partyView === "table" ? "secondary" : "ghost"} onClick={() => setPartyView("table")}><Table2 /> Quick list</Button>
+              </div>
+              {partyView === "table" ? (
+                <PartyTable parl={parl} derived={derived} onChange={updateParty} onRemove={store.removeParty} onMove={store.moveParty} setParl={store.setParl} />
+              ) : (
               <PartyList
                 parl={parl}
                 derived={derived}
@@ -177,6 +207,7 @@ function Index() {
                 onAddRandom={addRandom}
                 onMove={store.moveParty}
               />
+              )}
             </TabsContent>
 
             <TabsContent value="compass">
@@ -225,10 +256,21 @@ function Index() {
                   </li>
                 ))}
               </ul>
+              <div className="rule-double mt-5 pt-5">
+                <h3 className="mb-3 font-display text-lg font-semibold">Compass wording</h3>
+                <LabelsEditor labels={parl.labels} onChange={(labels) => update({ labels })} />
+              </div>
+            </TabsContent>
+
+            <TabsContent value="coalition">
+              <CoalitionPanel parl={parl} derived={derived} onToggle={store.toggleCoalition} onSet={(ids) => update({ coalition: ids })} />
+              <div className="rule-double mt-6 pt-5">
+                <BlocsPanel parl={parl} derived={derived} onSave={store.upsertBloc} onRemove={store.removeBloc} onViewMode={(viewMode) => update({ viewMode })} />
+              </div>
             </TabsContent>
 
             <TabsContent value="government">
-              <CoalitionPanel parl={parl} derived={derived} onToggle={store.toggleCoalition} onSet={(ids) => update({ coalition: ids })} />
+              <GovernmentPanel parl={parl} derived={derived} onChange={(government) => update({ government })} />
             </TabsContent>
 
             <TabsContent value="vote">
@@ -236,7 +278,7 @@ function Index() {
             </TabsContent>
 
             <TabsContent value="chamber">
-              <SettingsPanel parl={parl} derived={derived} update={update} setParl={store.setParl} onDownloadImage={downloadImage} />
+              <SettingsPanel parl={parl} derived={derived} update={update} setParl={store.setParl} onDownloadImage={downloadImage} onOpenTemplates={() => setTemplatesOpen(true)} />
             </TabsContent>
           </Tabs>
         </section>
@@ -250,6 +292,17 @@ function Index() {
         onChange={updateParty}
         onDelete={store.removeParty}
         onDuplicate={store.duplicateParty}
+      />
+      <SavesDialog open={savesOpen} onOpenChange={setSavesOpen} saves={saves} parl={parl} onLoad={loadParl} />
+      <TemplatesDialog
+        open={templatesOpen}
+        onOpenChange={setTemplatesOpen}
+        onPick={(p) => {
+          loadParl(p);
+          saves.select(null);
+          setTemplatesOpen(false);
+          toast.success(`Loaded ${p.name}`);
+        }}
       />
     </div>
   );
