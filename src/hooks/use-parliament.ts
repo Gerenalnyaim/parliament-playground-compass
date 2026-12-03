@@ -45,7 +45,7 @@ export function normalize(p: Parliament): Parliament {
     ...fresh,
     ...p,
     coalition: p.coalition ?? [],
-    blocs: (p.blocs ?? []).map((b) => ({ ...b, partyIds: [...(b.partyIds ?? [])] })),
+    blocs: (p.blocs ?? []).map((b) => { const old = b as typeof b & { ideology?: string }; return { ...b, ideologies: b.ideologies ?? (old.ideology ? [old.ideology] : []), leaderId: b.leaderId ?? null, roles: { ...(b.roles ?? {}) }, partyIds: [...(b.partyIds ?? [])] }; }),
     viewMode: p.viewMode === "blocs" ? "blocs" : "parties",
     labels: resolveLabels(p.labels),
     corporate: {

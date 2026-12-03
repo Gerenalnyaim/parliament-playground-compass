@@ -222,6 +222,7 @@ function Index() {
                     manual: p.compassMode === "manual",
                   }))}
                   highlight={highlight}
+                  labels={derived.labels}
                   onMove={(id, point) => updateParty(id, { compassMode: "manual", manualCompass: point })}
                 />
               </div>

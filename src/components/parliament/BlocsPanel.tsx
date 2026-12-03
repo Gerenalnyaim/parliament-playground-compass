@@ -23,7 +23,7 @@ export function BlocsPanel({ parl, derived, onSave, onRemove, onViewMode }: Prop
   const blocOf = new Map(parl.blocs.flatMap((b) => b.partyIds.map((id) => [id, b] as const)));
 
   const startNew = () =>
-    setEditing({ id: uid(), name: `Bloc ${parl.blocs.length + 1}`, color: randomColor(), ideology: "", partyIds: [] });
+    setEditing({ id: uid(), name: `Bloc ${parl.blocs.length + 1}`, color: randomColor(), ideologies: [], partyIds: [], leaderId: null, roles: {} });
 
   return (
     <div className="space-y-3">
@@ -57,7 +57,7 @@ export function BlocsPanel({ parl, derived, onSave, onRemove, onViewMode }: Prop
               <div className="flex items-start gap-3">
                 <div className="min-w-0 flex-1">
                   <div className="font-display font-semibold leading-tight">{b.name || "Unnamed bloc"}</div>
-                  {b.ideology && <div className="text-xs font-medium text-primary">{b.ideology}</div>}
+                  {b.ideologies.length > 0 && <div className="text-xs font-medium text-primary">{b.ideologies.join(", ")}</div>}
                   <div className="mt-1 flex flex-wrap gap-x-2 gap-y-0.5 text-[0.7rem] text-muted-foreground">
                     {members.length ? members.map((m) => (
                       <span key={m.id} className="inline-flex items-center gap-1">
@@ -104,8 +104,8 @@ export function BlocsPanel({ parl, derived, onSave, onRemove, onViewMode }: Prop
             <Input
               id="bloc-ideology"
               list="bloc-ideologies"
-              value={editing.ideology}
-              onChange={(e) => setEditing({ ...editing, ideology: e.target.value })}
+              value={editing.ideologies.join(", ")}
+              onChange={(e) => setEditing({ ...editing, ideologies: e.target.value.split(",").map((x) => x.trimStart()) })}
               placeholder="e.g. Anti-fascism"
             />
             <datalist id="bloc-ideologies">

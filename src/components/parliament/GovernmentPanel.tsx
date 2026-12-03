@@ -107,7 +107,7 @@ export function GovernmentPanel({ parl, derived, onChange }: Props) {
       <Button
         variant="outline"
         className="w-full"
-        onClick={() => onChange({ ...gov, posts: [...gov.posts, { id: uid(), title: "Minister of ", partyId: null, holder: "", portrait: "" }] })}
+        onClick={() => onChange({ ...gov, posts: [...gov.posts, { id: uid(), title: "Minister of ", partyId: null, holder: "", portrait: "", group: "cabinet" }] })}
       >
         <Plus /> Add post
       </Button>
