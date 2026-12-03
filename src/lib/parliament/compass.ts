@@ -19,13 +19,27 @@ export const DEFAULT_LABELS: CompassLabels = {
   bottom: "Libertarian",
 };
 
-/** Fill any blank custom label with its default. */
+/** The seven spectrum steps built from the left and right words ("Left" → "Centre-Left", "Far-Left"…). */
+export function spectrumFromSides(left: string, right: string): string[] {
+  return [`Far-${left}`, `${left}-Wing`, `Centre-${left}`, "Centre", `Centre-${right}`, `${right}-Wing`, `Far-${right}`];
+}
+
+/**
+ * Fill any blank custom label with its default. Spectrum steps that were not renamed
+ * follow the left/right words, so renaming "Left" also renames "Centre-Left" etc.
+ */
 export function resolveLabels(labels?: Partial<CompassLabels> | null): CompassLabels {
-  const pick = (v: string | undefined, d: string) => (v && v.trim() ? v : d);
+  const pick = (v: string | undefined, d: string) => (v && v.trim() ? v.trim() : d);
+  const left = pick(labels?.left, DEFAULT_LABELS.left);
+  const right = pick(labels?.right, DEFAULT_LABELS.right);
+  const sides = spectrumFromSides(left, right);
   return {
-    spectrum: SPECTRUM.map((d, i) => pick(labels?.spectrum?.[i], d)),
-    left: pick(labels?.left, DEFAULT_LABELS.left),
-    right: pick(labels?.right, DEFAULT_LABELS.right),
+    spectrum: SPECTRUM.map((d, i) => {
+      const v = labels?.spectrum?.[i]?.trim();
+      return v && v !== d ? v : (sides[i] ?? d);
+    }),
+    left,
+    right,
     top: pick(labels?.top, DEFAULT_LABELS.top),
     bottom: pick(labels?.bottom, DEFAULT_LABELS.bottom),
   };

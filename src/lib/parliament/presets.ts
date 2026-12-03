@@ -12,13 +12,14 @@ export function defaultCorporate(): CorporateChamber {
 }
 
 /** Defaults for fields added after the first version, so old saves keep working. */
-export function parliamentExtras(): Pick<Parliament, "blocs" | "viewMode" | "labels" | "corporate" | "government"> {
+export function parliamentExtras(): Pick<Parliament, "blocs" | "viewMode" | "labels" | "corporate" | "government" | "voteSharesReal"> {
   return {
     blocs: [],
     viewMode: "parties",
     labels: { ...DEFAULT_LABELS, spectrum: [...DEFAULT_LABELS.spectrum] },
     corporate: defaultCorporate(),
     government: defaultGovernment(),
+    voteSharesReal: false,
   };
 }
 

@@ -18,7 +18,8 @@ export type IdeologyGroup =
   | "Regional & Identity"
   | "Religious"
   | "Historical & Regional variants"
-  | "Single-issue & Other";
+  | "Single-issue & Other"
+  | "Fictional";
 
 const I = (group: IdeologyGroup, list: [string, number, number][]): Ideology[] =>
   list.map(([name, e, s]) => ({ name, group, e, s }));
@@ -267,7 +268,8 @@ const BASE: Ideology[] = [
     ["Neozapatismo", -7, -7],
     ["Lulism", -4, -1],
     ["Correísmo", -5, 3],
-    ["Gaddafism (Third International Theory)", -6, 8],
+    ["Gaddafi Loyalism", -5, 8.5],
+    ["Third International Theory", -6, 6],
     ["Songun", -9, 10],
     ["Ceaușism", -9, 10],
     ["Mileism", 9, 2],
@@ -464,10 +466,36 @@ const MORE: Ideology[] = [
   ]),
 ];
 
+/** Ideologies from games, novels and alternate history. */
+const FICTIONAL: Ideology[] = I("Fictional", [
+  ["Malenyevism", -8.5, 8],
+  ["Sollism", -6, 4],
+  ["Maldrossi Thought", 1, 9],
+  ["Ingsoc", -6, 10],
+  ["Oligarchical collectivism", -5, 10],
+  ["Neo-Bolshevism", -7, 9.5],
+  ["Totalism", -9, 9],
+  ["Radical socialism (Kaiserreich)", -6, 1],
+  ["Paternal autocracy", 3, 9],
+  ["Despotism", 2, 10],
+  ["Sorelianism", -3, 7],
+  ["Valsonian socialism", -6, -2],
+  ["Blumenist Thought", 4, 7],
+  ["Tarkist populism", -2, 6],
+  ["Rumburgian monarchism", 3, 8],
+  ["Lucian Vamsist doctrine", 5, 8.5],
+  ["Arcadian republicanism", 0, -3],
+  ["Galactic federalism", 1, 0],
+  ["Separatist corporatism", 6, 5],
+  ["Valdorian corporatism", 2, 7],
+  ["Oduvite Socialism", -7, 3],
+  ["Wehlenist conservatism", 4, 6],
+]);
+
 /** All ideologies, de-duplicated by name (first entry wins). */
 export const IDEOLOGIES: Ideology[] = (() => {
   const seen = new Set<string>();
-  return [...BASE, ...MORE].filter((i) => (seen.has(i.name) ? false : (seen.add(i.name), true)));
+  return [...BASE, ...MORE, ...FICTIONAL].filter((i) => (seen.has(i.name) ? false : (seen.add(i.name), true)));
 })();
 
 export const IDEOLOGY_GROUPS: IdeologyGroup[] = Array.from(new Set(IDEOLOGIES.map((i) => i.group)));

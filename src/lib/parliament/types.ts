@@ -37,12 +37,20 @@ export interface Party {
 }
 
 /** A user-defined alliance of parties, shown as one colour in bloc view. */
+export type BlocRole = "junior" | "minor";
+
 export interface Bloc {
   id: string;
   name: string;
   color: string;
-  ideology: string;
+  /** Ordered like a party's ideologies; the first is shown first. */
+  ideologies: string[];
+  /** All member parties (leader included). */
   partyIds: string[];
+  /** The party leading the bloc. */
+  leaderId: string | null;
+  /** Role of every non-leading member; missing = junior partner. */
+  roles: Record<string, BlocRole>;
 }
 
 /** One of the two appointed groups of the corporatist chamber. */
@@ -90,7 +98,11 @@ export interface Parliament {
   labels: CompassLabels;
   corporate: CorporateChamber;
   government: Government;
+  /** True when party vote shares are real results (templates), so vote counts use them instead of seat shares. */
+  voteSharesReal: boolean;
 }
+
+export type PostGroup = "head" | "cabinet" | "junior";
 
 /** One post in the government: a ministry, the presidency, etc. */
 export interface GovPost {
@@ -102,9 +114,17 @@ export interface GovPost {
   holder: string;
   /** Optional portrait as a small data URL. */
   portrait: string;
+  /** Leadership (head of state / government), cabinet minister or junior minister. */
+  group: PostGroup;
 }
 
 export interface Government {
   system: string;
+  /** e.g. "Second Kristersson cabinet" */
+  name: string;
+  /** Government type id, see GOV_KINDS ("" = automatic). */
+  kind: string;
+  /** Parties outside the cabinet that support it (confidence and supply). */
+  supportIds: string[];
   posts: GovPost[];
 }

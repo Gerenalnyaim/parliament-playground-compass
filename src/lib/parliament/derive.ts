@@ -186,7 +186,7 @@ export function deriveParliament(parl: Parliament): DerivedParliament {
             name: bloc.name || "Unnamed bloc",
             abbreviation: bloc.name || "Bloc",
             color: bloc.color,
-            ideology: bloc.ideology,
+            ideology: bloc.ideologies[0] ?? "",
             seats: members.reduce((s, m) => s + m.effectiveSeats, 0),
             score: weightedScore(members),
             partyIds: members.map((m) => m.id),

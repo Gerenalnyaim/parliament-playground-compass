@@ -1,5 +1,5 @@
 import { uid } from "./names";
-import type { GovPost, Government } from "./types";
+import type { GovPost, Government, PostGroup } from "./types";
 
 export const GOVERNMENT_SYSTEMS: { id: string; label: string; heads: string[] }[] = [
   { id: "parliamentary-republic", label: "Parliamentary republic", heads: ["President", "Prime Minister", "Deputy Prime Minister"] },
@@ -35,28 +35,123 @@ export const DEFAULT_MINISTRIES = [
   "Transport",
 ];
 
-const post = (title: string): GovPost => ({ id: uid(), title, partyId: null, holder: "", portrait: "" });
+export const GOV_KINDS: { id: string; label: string }[] = [
+  { id: "single-majority", label: "Single-party majority" },
+  { id: "single-minority", label: "Single-party minority" },
+  { id: "majority-coalition", label: "Majority coalition" },
+  { id: "minority-coalition", label: "Minority coalition" },
+  { id: "grand-coalition", label: "Grand coalition" },
+  { id: "national-unity", label: "Government of national unity" },
+  { id: "popular-front", label: "Popular front" },
+  { id: "one-party", label: "One-party rule" },
+  { id: "dominant-party", label: "Dominant-party government" },
+  { id: "technocratic", label: "Technocratic government" },
+  { id: "caretaker", label: "Caretaker government" },
+  { id: "provisional", label: "Provisional government" },
+  { id: "military", label: "Military government" },
+  { id: "cohabitation", label: "Cohabitation" },
+];
+
+export const POST_GROUPS: { id: PostGroup; label: string; hint: string }[] = [
+  { id: "head", label: "Leadership", hint: "Heads of state and government and their deputies" },
+  { id: "cabinet", label: "Cabinet", hint: "Ministers with a seat at the cabinet table" },
+  { id: "junior", label: "Junior ministers", hint: "State secretaries and deputy ministers" },
+];
+
+/** Systems whose first head post (monarch, ceremonial president) is above party politics. */
+const CEREMONIAL_HEAD = new Set(["parliamentary-republic", "constitutional-monarchy", "absolute-monarchy", "federal-republic", "theocracy"]);
+const ONE_PARTY = new Set(["one-party-socialist-state", "jamahiriya", "military-junta", "absolute-monarchy"]);
+
+export const post = (title: string, group: PostGroup = "cabinet", partyId: string | null = null, holder = ""): GovPost => ({
+  id: uid(),
+  title,
+  partyId,
+  holder,
+  portrait: "",
+  group,
+});
 
 export function systemLabel(id: string): string {
   return GOVERNMENT_SYSTEMS.find((s) => s.id === id)?.label ?? id;
 }
 
+export function kindLabel(id: string): string {
+  return GOV_KINDS.find((k) => k.id === id)?.label ?? "";
+}
+
 /** Typical posts for a system: its heads of state/government, then the standard ministries. */
 export function defaultPosts(system: string): GovPost[] {
   const heads = GOVERNMENT_SYSTEMS.find((s) => s.id === system)?.heads ?? ["Head of State", "Head of Government"];
-  return [...heads, ...DEFAULT_MINISTRIES.map((m) => `Minister of ${m}`)].map(post);
+  return [...heads.map((h) => post(h, "head")), ...DEFAULT_MINISTRIES.map((m) => post(`Minister of ${m}`))];
 }
 
 export function defaultGovernment(): Government {
-  return { system: "parliamentary-republic", posts: defaultPosts("parliamentary-republic") };
+  return { system: "parliamentary-republic", name: "", kind: "", supportIds: [], posts: defaultPosts("parliamentary-republic") };
 }
 
 export function normalizeGovernment(g: Partial<Government> | undefined): Government {
   if (!g || !Array.isArray(g.posts)) return defaultGovernment();
+  const system = g.system || "parliamentary-republic";
+  const heads = GOVERNMENT_SYSTEMS.find((s) => s.id === system)?.heads ?? [];
   return {
-    system: g.system || "parliamentary-republic",
-    posts: g.posts.map((p) => ({ ...post(p.title ?? "Post"), ...p })),
+    system,
+    name: g.name ?? "",
+    kind: g.kind ?? "",
+    supportIds: [...(g.supportIds ?? [])],
+    posts: g.posts.map((p, i) => ({ ...post(p.title ?? "Post", i < heads.length ? "head" : "cabinet"), ...p })),
   };
+}
+
+/** Government type when none was chosen, from how many parties govern and whether they hold a majority. */
+export function autoKind(system: string, govSeats: number, govParties: number, majority: number): string {
+  if (!govParties) return "";
+  if (ONE_PARTY.has(system)) return "one-party";
+  if (govParties === 1) return govSeats >= majority ? "single-majority" : "single-minority";
+  return govSeats >= majority ? "majority-coalition" : "minority-coalition";
+}
+
+export interface ExplicitPost {
+  title: string;
+  partyId: string | null;
+  holder?: string;
+  group?: PostGroup;
+}
+
+/**
+ * A full government for a template: leadership goes to the leading (first) governing party,
+ * deputies to the second, ministries are shared by seats (D'Hondt). Explicit posts replace the
+ * typical post with the same title, or are added.
+ */
+export function buildGovernment(
+  system: string,
+  govParties: { id: string; seats: number }[],
+  explicit: ExplicitPost[] = [],
+  extra: Partial<Pick<Government, "name" | "kind" | "supportIds">> = {},
+): Government {
+  const base = defaultPosts(system);
+  const lead = govParties[0]?.id ?? null;
+  const second = govParties[1]?.id ?? lead;
+  const heads = base.filter((p) => p.group === "head");
+  heads.forEach((h, i) => {
+    if (i === 0 && CEREMONIAL_HEAD.has(system)) h.partyId = null;
+    else if (i === (CEREMONIAL_HEAD.has(system) ? 1 : 0)) h.partyId = lead;
+    else h.partyId = second;
+  });
+  const cabinet = distributePosts(
+    { ...defaultGovernment(), posts: base.filter((p) => p.group !== "head") },
+    govParties,
+  ).posts;
+  let posts = [...heads, ...cabinet];
+  for (const e of explicit) {
+    const i = posts.findIndex((p) => p.title.toLowerCase() === e.title.toLowerCase());
+    const next = post(e.title, e.group ?? (i >= 0 ? posts[i]!.group : "cabinet"), e.partyId, e.holder ?? "");
+    if (i >= 0) posts[i] = next;
+    else posts = [...posts, next];
+  }
+  // Keep leadership first, then cabinet, then junior posts.
+  const order: PostGroup[] = ["head", "cabinet", "junior"];
+  posts.sort((a, b) => order.indexOf(a.group) - order.indexOf(b.group));
+  return { system, name: extra.name ?? "", kind: extra.kind ?? "", supportIds: extra.supportIds ?? [], posts };
 }
 
 /** How many posts each party holds. */
