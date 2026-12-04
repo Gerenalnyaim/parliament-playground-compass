@@ -4,8 +4,10 @@ import { Check, Pencil, Plus, Trash2, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { IdeologyPicker } from "@/components/parliament/IdeologyPicker";
+import { blocMemberRole, setBlocRole, toggleBlocMember, type BlocMemberRole } from "@/lib/parliament/blocs";
 import type { DerivedParliament } from "@/lib/parliament/derive";
-import { IDEOLOGIES } from "@/lib/parliament/ideologies";
 import { randomColor, uid } from "@/lib/parliament/names";
 import type { Bloc, Parliament } from "@/lib/parliament/types";
 
@@ -63,6 +65,7 @@ export function BlocsPanel({ parl, derived, onSave, onRemove, onViewMode }: Prop
                       <span key={m.id} className="inline-flex items-center gap-1">
                         <span className="h-2 w-2 rounded-full" style={{ background: m.color }} />
                         {m.abbreviation}
+                        <span className="text-[0.6rem]">({blocMemberRole(b, m.id) === "leader" ? "leader" : blocMemberRole(b, m.id)})</span>
                       </span>
                     )) : "No parties"}
                   </div>
@@ -100,17 +103,8 @@ export function BlocsPanel({ parl, derived, onSave, onRemove, onViewMode }: Prop
             </div>
           </div>
           <div className="grid gap-1.5">
-            <Label htmlFor="bloc-ideology">Ideology</Label>
-            <Input
-              id="bloc-ideology"
-              list="bloc-ideologies"
-              value={editing.ideologies.join(", ")}
-              onChange={(e) => setEditing({ ...editing, ideologies: e.target.value.split(",").map((x) => x.trimStart()) })}
-              placeholder="e.g. Anti-fascism"
-            />
-            <datalist id="bloc-ideologies">
-              {IDEOLOGIES.map((i) => <option key={i.name} value={i.name} />)}
-            </datalist>
+            <Label>Ideologies · {editing.ideologies.length}</Label>
+            <IdeologyPicker ideologies={editing.ideologies} onChange={(ideologies) => setEditing({ ...editing, ideologies })} />
           </div>
           <div>
             <div className="eyebrow mb-2">Member parties</div>
@@ -123,12 +117,7 @@ export function BlocsPanel({ parl, derived, onSave, onRemove, onViewMode }: Prop
                     key={p.id}
                     type="button"
                     data-active={on}
-                    onClick={() =>
-                      setEditing({
-                        ...editing,
-                        partyIds: on ? editing.partyIds.filter((x) => x !== p.id) : [...editing.partyIds, p.id],
-                      })
-                    }
+                    onClick={() => setEditing(toggleBlocMember(editing, p.id))}
                     className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-3 py-1.5 text-sm transition-all data-[active=true]:border-foreground data-[active=true]:shadow-lift"
                     title={other && other.id !== editing.id ? `Currently in ${other.name}` : undefined}
                   >
@@ -143,6 +132,32 @@ export function BlocsPanel({ parl, derived, onSave, onRemove, onViewMode }: Prop
             </div>
             <p className="mt-2 text-[0.68rem] text-muted-foreground">A party can be in one bloc at a time; adding it here moves it out of its old bloc.</p>
           </div>
+          {editing.partyIds.length > 0 && (
+            <div>
+              <div className="eyebrow mb-2">Roles inside the bloc</div>
+              <ul className="space-y-2">
+                {editing.partyIds.map((id) => {
+                  const party = sorted.find((p) => p.id === id);
+                  if (!party) return null;
+                  const role = blocMemberRole(editing, id);
+                  return (
+                    <li key={id} className="flex items-center gap-2 rounded-lg border border-border bg-background p-2">
+                      <span className="h-3 w-3 shrink-0 rounded-full" style={{ background: party.color }} />
+                      <span className="min-w-0 flex-1 truncate text-sm font-medium">{party.name}</span>
+                      <Select value={role} onValueChange={(value) => setEditing(setBlocRole(editing, id, value as BlocMemberRole))}>
+                        <SelectTrigger className="h-8 w-36" aria-label={`${party.name} role`}><SelectValue /></SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="leader">Bloc leader</SelectItem>
+                          <SelectItem value="junior">Junior partner</SelectItem>
+                          <SelectItem value="minor">Minor partner</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          )}
           <div className="flex gap-2">
             <Button
               onClick={() => {

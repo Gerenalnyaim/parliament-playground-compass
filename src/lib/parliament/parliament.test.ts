@@ -1,10 +1,13 @@
 import { describe, expect, it } from "vitest";
 
-import { clampSpectrumRange, formatSpectrum, spectrumRangeFor, autoCompass } from "./compass";
+import { clampSpectrumRange, formatSpectrum, spectrumRangeFor, autoCompass, resolveLabels, DEFAULT_LABELS } from "./compass";
+import { setBlocRole, toggleBlocMember } from "./blocs";
+import type { Bloc } from "./types";
 import { profile } from "./issues";
 import { chamberLayout } from "./layout";
 import { allocateSeats, majorityOf } from "./seats";
 import { billPasses, partyVote } from "./vote";
+import { defaultGovernment, distributePosts } from "./government";
 
 const votes = [
   { id: "A", votes: 100000 },
@@ -54,6 +57,33 @@ describe("spectrum labels", () => {
     expect(formatSpectrum({ from: 0, to: 0 })).toBe("Far-Left");
     expect(formatSpectrum({ from: 6, to: 6 })).toBe("Far-Right");
   });
+  it("renaming Left updates every default left-side spectrum step", () => {
+    const labels = resolveLabels({ ...DEFAULT_LABELS, left: "Malenyevism" });
+    expect(labels.spectrum.slice(0, 3)).toEqual(["Far-Malenyevism", "Malenyevism-Wing", "Centre-Malenyevism"]);
+  });
+  it("keeps an explicitly renamed spectrum step when an axis changes", () => {
+    const labels = resolveLabels({ ...DEFAULT_LABELS, left: "Socialism", spectrum: ["Revolutionary", ...DEFAULT_LABELS.spectrum.slice(1)] });
+    expect(labels.spectrum[0]).toBe("Revolutionary");
+    expect(labels.spectrum[1]).toBe("Socialism-Wing");
+  });
+});
+
+describe("bloc roles", () => {
+  const empty: Bloc = { id: "b", name: "Front", color: "#c1121f", ideologies: [], partyIds: [], leaderId: null, roles: {} };
+  it("makes the first added party the leader", () => {
+    expect(toggleBlocMember(empty, "a").leaderId).toBe("a");
+  });
+  it("has one leader and stores junior and minor partners", () => {
+    let bloc = toggleBlocMember(toggleBlocMember(toggleBlocMember(empty, "a"), "b"), "c");
+    bloc = setBlocRole(setBlocRole(bloc, "b", "leader"), "c", "minor");
+    expect(bloc.leaderId).toBe("b");
+    expect(bloc.roles).toEqual({ c: "minor" });
+  });
+  it("moves leadership to another member when the leader leaves", () => {
+    const bloc = toggleBlocMember({ ...empty, partyIds: ["a", "b"], leaderId: "a" }, "a");
+    expect(bloc.leaderId).toBe("b");
+    expect(bloc.partyIds).toEqual(["b"]);
+  });
 });
 
 describe("compass", () => {
@@ -72,6 +102,15 @@ describe("chamber layout", () => {
       }
     },
   );
+});
+
+describe("government posts", () => {
+  it("sharing posts never assigns a ceremonial head of state to a party", () => {
+    const gov = { ...defaultGovernment(), system: "constitutional-monarchy", posts: defaultGovernment().posts };
+    const shared = distributePosts(gov, [{ id: "a", seats: 10 }]);
+    expect(shared.posts[0]?.partyId).toBeNull();
+    expect(shared.posts[1]?.partyId).toBe("a");
+  });
 });
 
 describe("bill votes", () => {

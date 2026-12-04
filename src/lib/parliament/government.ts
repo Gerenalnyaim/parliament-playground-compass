@@ -166,7 +166,9 @@ export function distributePosts(gov: Government, parties: { id: string; seats: n
   const pool = parties.filter((p) => p.seats > 0);
   if (!pool.length) return gov;
   const won: Record<string, number> = {};
-  const posts = gov.posts.map((g) => {
+  const posts = gov.posts.map((g, index) => {
+    // A monarch or ceremonial president is not handed to a coalition party.
+    if (index === 0 && g.group === "head" && CEREMONIAL_HEAD.has(gov.system)) return g;
     let best = pool[0]!;
     let bestQ = -1;
     for (const p of pool) {

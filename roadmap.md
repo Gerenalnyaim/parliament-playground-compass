@@ -20,3 +20,13 @@
 - [x] Fix approximate votes, full member numbers, corporatist label overflow
 - [x] Click speaker desk to clear selection; coalition fade only on Coalition tab
 - [x] Government tab (system, posts, holders, portraits)
+
+## Round 5
+- [ ] Verify custom compass and spectrum wording in the running app
+- [ ] Give blocs the party ideology picker and leader/junior/minor roles
+- [ ] Expand Government into leadership, cabinet, junior posts, type and support parties
+- [ ] Add real template blocs (including Unidad por Chile and the SPD–KPD United Front)
+- [ ] Add accurate template election totals, vote shares and government data
+- [ ] Expand the Soviet multiparty and African Federation scenarios
+- [ ] Ensure every template party has at least five ideologies
+- [ ] Add many more modern, historical and fictional templates

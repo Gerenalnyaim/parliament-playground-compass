@@ -129,7 +129,7 @@ export function useParliament() {
         ...p,
         parties: p.parties.filter((x) => x.id !== id),
         coalition: p.coalition.filter((c) => c !== id),
-        government: { ...p.government, posts: p.government.posts.map((g) => (g.partyId === id ? { ...g, partyId: null } : g)) },
+        government: { ...p.government, supportIds: p.government.supportIds.filter((x) => x !== id), posts: p.government.posts.map((g) => (g.partyId === id ? { ...g, partyId: null } : g)) },
         blocs: p.blocs.map((b) => ({ ...b, partyIds: b.partyIds.filter((x) => x !== id) })),
         corporate: {
           unions: { ...p.corporate.unions, affiliations: withoutKey(p.corporate.unions.affiliations, id) },

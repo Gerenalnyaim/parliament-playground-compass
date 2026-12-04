@@ -1,5 +1,4 @@
-import { useMemo, useState } from "react";
-import { ChevronLeft, ChevronRight, Copy, Dices, GripVertical, RotateCcw, Search, Sparkles, Trash2, X } from "lucide-react";
+import { Copy, Dices, RotateCcw, Sparkles, Trash2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -10,8 +9,9 @@ import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
 import { PoliticalCompass } from "@/components/parliament/PoliticalCompass";
 import { PartyHeading } from "@/components/parliament/PartyHeading";
+import { IdeologyPicker } from "@/components/parliament/IdeologyPicker";
 import { ISSUES, profile } from "@/lib/parliament/issues";
-import { IDEOLOGIES, IDEOLOGY_BY_NAME, IDEOLOGY_GROUPS } from "@/lib/parliament/ideologies";
+import { IDEOLOGY_BY_NAME } from "@/lib/parliament/ideologies";
 import {
   MAX_SPECTRUM_SPAN,
   autoCompass,
@@ -20,7 +20,6 @@ import {
   quadrantName,
   resolveLabels,
 } from "@/lib/parliament/compass";
-import { moveItem } from "@/lib/parliament/ideology-order";
 import type { DerivedParty } from "@/lib/parliament/derive";
 import { abbreviate } from "@/lib/parliament/names";
 import type { Parliament, Party } from "@/lib/parliament/types";
@@ -84,26 +83,8 @@ function EditorBody({
   onDelete: () => void;
   onDuplicate: () => void;
 }) {
-  const [query, setQuery] = useState("");
-  const [dragIdx, setDragIdx] = useState<number | null>(null);
   const range = partySpectrum(party);
   const SPECTRUM = resolveLabels(parl.labels).spectrum;
-  const moveIdeology = (from: number, to: number) => onChange({ ideologies: moveItem(party.ideologies, from, to) });
-
-  const filteredGroups = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return IDEOLOGY_GROUPS.map((g) => ({
-      group: g,
-      items: IDEOLOGIES.filter((i) => i.group === g && (!q || i.name.toLowerCase().includes(q))),
-    })).filter((g) => g.items.length);
-  }, [query]);
-
-  const toggleIdeology = (name: string) =>
-    onChange({
-      ideologies: party.ideologies.includes(name)
-        ? party.ideologies.filter((i) => i !== name)
-        : [...party.ideologies, name],
-    });
 
   const suggestFromIdeologies = () => {
     const known = party.ideologies.flatMap((n) => {
@@ -339,82 +320,7 @@ function EditorBody({
       </Section>
 
       <Section title={`Ideologies · ${party.ideologies.length}`}>
-        {party.ideologies.length > 0 && (
-          <>
-            <ol className="mb-1.5 flex flex-wrap gap-1.5">
-              {party.ideologies.map((name, idx) => (
-                <li
-                  key={name}
-                  draggable
-                  onDragStart={() => setDragIdx(idx)}
-                  onDragOver={(e) => e.preventDefault()}
-                  onDrop={() => {
-                    if (dragIdx !== null && dragIdx !== idx) moveIdeology(dragIdx, idx);
-                    setDragIdx(null);
-                  }}
-                  onDragEnd={() => setDragIdx(null)}
-                  data-dragging={dragIdx === idx}
-                  className="inline-flex cursor-grab items-center rounded-full bg-primary py-0.5 pl-1 pr-0.5 text-xs font-medium text-primary-foreground data-[dragging=true]:opacity-50"
-                >
-                  <GripVertical className="h-3 w-3 opacity-60" aria-hidden />
-                  <button type="button" aria-label={`Move ${name} earlier`} disabled={idx === 0} onClick={() => moveIdeology(idx, idx - 1)} className="rounded-full p-0.5 disabled:opacity-30">
-                    <ChevronLeft className="h-3 w-3" />
-                  </button>
-                  <span className="px-0.5">{name}</span>
-                  <button type="button" aria-label={`Move ${name} later`} disabled={idx === party.ideologies.length - 1} onClick={() => moveIdeology(idx, idx + 1)} className="rounded-full p-0.5 disabled:opacity-30">
-                    <ChevronRight className="h-3 w-3" />
-                  </button>
-                  <button type="button" aria-label={`Remove ${name}`} onClick={() => toggleIdeology(name)} className="rounded-full p-0.5 hover:bg-primary-foreground/20">
-                    <X className="h-3 w-3" />
-                  </button>
-                </li>
-              ))}
-            </ol>
-            <p className="mb-3 text-[0.68rem] text-muted-foreground">Drag or use the arrows to change the order. The first ideology is shown first under the party name.</p>
-          </>
-        )}
-        <div className="relative mb-3">
-          <Search className="pointer-events-none absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-          <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={`Search ${IDEOLOGIES.length} ideologies…`} className="pl-8" />
-        </div>
-        <div className="max-h-72 space-y-3 overflow-y-auto rounded-lg border border-border bg-background p-3">
-          {filteredGroups.map(({ group, items }) => (
-            <div key={group}>
-              <div className="mb-1.5 text-[0.68rem] font-semibold uppercase tracking-wider text-muted-foreground">{group}</div>
-              <div className="flex flex-wrap gap-1.5">
-                {items.map((i) => {
-                  const active = party.ideologies.includes(i.name);
-                  return (
-                    <button
-                      key={i.name}
-                      type="button"
-                      onClick={() => toggleIdeology(i.name)}
-                      data-active={active}
-                      className="rounded-full border border-border px-2.5 py-1 text-xs transition-colors hover:border-primary data-[active=true]:border-primary data-[active=true]:bg-primary data-[active=true]:text-primary-foreground"
-                    >
-                      {i.name}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          ))}
-          {query && !filteredGroups.length && (
-            <button
-              type="button"
-              className="text-sm text-primary underline-offset-2 hover:underline"
-              onClick={() => {
-                toggleIdeology(query.trim());
-                setQuery("");
-              }}
-            >
-              Add custom ideology "{query.trim()}"
-            </button>
-          )}
-        </div>
-        <Button variant="outline" size="sm" className="mt-3" disabled={!party.ideologies.some((n) => IDEOLOGY_BY_NAME[n])} onClick={suggestFromIdeologies}>
-          <Sparkles /> Set positions from ideologies
-        </Button>
+        <IdeologyPicker ideologies={party.ideologies} onChange={(ideologies) => onChange({ ideologies })} onSuggest={suggestFromIdeologies} />
       </Section>
 
       <Section

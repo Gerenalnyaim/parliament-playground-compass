@@ -3,7 +3,7 @@ import { RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { DEFAULT_LABELS, SPECTRUM } from "@/lib/parliament/compass";
+import { DEFAULT_LABELS, SPECTRUM, resolveLabels } from "@/lib/parliament/compass";
 import type { CompassLabels } from "@/lib/parliament/types";
 
 interface Props {
@@ -13,6 +13,7 @@ interface Props {
 
 /** Rename the compass axes and the seven spectrum steps (e.g. "Left" → "Malenyevism"). */
 export function LabelsEditor({ labels, onChange }: Props) {
+  const resolved = resolveLabels(labels);
   const setStep = (i: number, v: string) => {
     const spectrum = [...labels.spectrum];
     spectrum[i] = v;
@@ -42,7 +43,7 @@ export function LabelsEditor({ labels, onChange }: Props) {
           {SPECTRUM.map((def, i) => (
             <div key={def} className="grid gap-1">
               <Label htmlFor={`spec-${i}`} className="text-[0.68rem] text-muted-foreground">{def}</Label>
-              <Input id={`spec-${i}`} value={labels.spectrum[i] ?? ""} placeholder={def} onChange={(e) => setStep(i, e.target.value)} />
+              <Input id={`spec-${i}`} value={resolved.spectrum[i] ?? ""} placeholder={def} onChange={(e) => setStep(i, e.target.value)} />
             </div>
           ))}
         </div>
@@ -55,7 +56,7 @@ export function LabelsEditor({ labels, onChange }: Props) {
               <Label htmlFor={`axis-${key}`} className="text-[0.68rem] text-muted-foreground">{title}</Label>
               <Input
                 id={`axis-${key}`}
-                value={labels[key]}
+                value={resolved[key]}
                 placeholder={DEFAULT_LABELS[key]}
                 onChange={(e) => onChange({ ...labels, [key]: e.target.value })}
               />
