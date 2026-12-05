@@ -33,3 +33,5 @@ use the editor.
 - Simulator logic (seat allocation, compass scoring, layouts, voting) lives as pure functions in `src/lib/parliament/` with tests in `parliament.test.ts`; components only render. Why: rules stay testable and UI-free.
 - State is a single `Parliament` object in `useParliament` persisted to localStorage (and shareable via `#p=` URL hash); no backend. Why: a single-player toy needs no accounts.
 - Seat coordinates are rounded in `chamberLayout`. Why: server and browser trig differ slightly and cause hydration mismatches.
+- Template descriptors are supplemented by `templates/ideology-profiles.ts`, and factual snapshot enrichment belongs in `templates/details.ts`. Why: preserve ordered ideology inputs and isolate election/government facts from rendering.
+- Never synthesize catch-all parties for missing template seats; explicit rows are the source of party identity. Why: a fabricated aggregate hides incomplete electoral data.

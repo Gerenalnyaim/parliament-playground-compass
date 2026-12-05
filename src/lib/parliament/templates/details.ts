@@ -3,7 +3,7 @@ import { uid } from "../names";
 import type { Parliament, PostGroup } from "../types";
 import { templateIdeologies } from "./ideology-profiles";
 
-type Office = [title: string, holder: string, party?: string, group?: PostGroup];
+type Office = [title: string, holder: string, party?: string | undefined, group?: PostGroup];
 interface Details {
   system: string;
   name: string;

@@ -8,6 +8,9 @@ import { chamberLayout } from "./layout";
 import { allocateSeats, majorityOf } from "./seats";
 import { billPasses, partyVote } from "./vote";
 import { defaultGovernment, distributePosts } from "./government";
+import { IDEOLOGIES, IDEOLOGY_BY_NAME } from "./ideologies";
+import { TEMPLATES } from "./templates";
+import { approxVotes } from "./votes-estimate";
 
 const votes = [
   { id: "A", votes: 100000 },
@@ -15,6 +18,34 @@ const votes = [
   { id: "C", votes: 30000 },
   { id: "D", votes: 20000 },
 ];
+
+describe("template ideology catalogue", () => {
+  it.each(["Food sovereignty", "Participatory democracy", "Democratic pan-Arabism", "Anti-austerity", "State capitalism"])("includes %s for selection", (name) => {
+    expect(IDEOLOGIES.some((ideology) => ideology.name === name)).toBe(true);
+  });
+  it("keeps every ideology used in every template selectable", () => {
+    const missing = TEMPLATES.flatMap((template) => template.make().parties.flatMap((party) => party.ideologies.filter((name) => !IDEOLOGY_BY_NAME[name])));
+    expect([...new Set(missing)]).toEqual([]);
+  });
+  it("gives every template party at least five ideologies", () => {
+    const short = TEMPLATES.flatMap((template) => template.make().parties.filter((party) => party.ideologies.length < 5).map((party) => `${template.id}: ${party.name}`));
+    // Arcadia uses the original preset rather than buildChamber and is not enriched yet.
+    expect(short.filter((name) => !name.startsWith("fictional-arcadia:"))).toEqual([]);
+  });
+  it("lists all represented Indian parties individually and preserves 543 seats", () => {
+    const template = TEMPLATES.find((item) => item.id === "in-2024");
+    expect(template).toBeDefined();
+    if (!template) throw new Error("Missing India template");
+    const parliament = template.make();
+    expect(parliament.parties.reduce((total, party) => total + party.seats, 0)).toBe(543);
+    expect(parliament.parties.find((party) => party.abbreviation === "BAP")?.seats).toBe(1);
+    expect(parliament.parties.some((party) => /other/i.test(party.name))).toBe(false);
+  });
+  it("does not inflate official vote shares to cover unrepresented parties", () => {
+    const count = approxVotes({ voters: 1100, validVotes: 1000, seatMode: "manual", voteSharesReal: true, parties: [] }, { id: "a", votes: 10, electedSeats: 1 }, { parties: [{ electedSeats: 1 }] });
+    expect(count).toBe(100);
+  });
+});
 
 describe("seat allocation", () => {
   it("D'Hondt gives 4/3/1/0 for the textbook example", () => {
