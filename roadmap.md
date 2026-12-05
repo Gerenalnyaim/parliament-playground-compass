@@ -30,3 +30,8 @@
 - [ ] Expand the Soviet multiparty and African Federation scenarios
 - [ ] Ensure every template party has at least five ideologies
 - [ ] Add many more modern, historical and fictional templates
+
+## Round 6
+- [ ] Make every template ideology selectable without removing any entries
+- [ ] Replace catch-all template rows with named parties, including small parties
+- [ ] Verify template loading, ideology selection, blocs and compass edits

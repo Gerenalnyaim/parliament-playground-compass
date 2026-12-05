@@ -144,7 +144,7 @@ export function buildGovernment(
   let posts = [...heads, ...cabinet];
   for (const e of explicit) {
     const i = posts.findIndex((p) => p.title.toLowerCase() === e.title.toLowerCase());
-    const next = post(e.title, e.group ?? (i >= 0 ? posts[i]!.group : "cabinet"), e.partyId, e.holder ?? "");
+    const next = post(e.title, e.group ?? posts[i]?.group ?? "cabinet", e.partyId, e.holder ?? "");
     if (i >= 0) posts[i] = next;
     else posts = [...posts, next];
   }
@@ -169,7 +169,8 @@ export function distributePosts(gov: Government, parties: { id: string; seats: n
   const posts = gov.posts.map((g, index) => {
     // A monarch or ceremonial president is not handed to a coalition party.
     if (index === 0 && g.group === "head" && CEREMONIAL_HEAD.has(gov.system)) return g;
-    let best = pool[0]!;
+    let best = pool[0];
+    if (!best) return g;
     let bestQ = -1;
     for (const p of pool) {
       const q = p.seats / ((won[p.id] ?? 0) + 1);

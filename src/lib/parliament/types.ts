@@ -88,6 +88,8 @@ export interface Parliament {
   threshold: number;
   /** Number of people who voted (0 = not set) */
   voters: number;
+  /** Valid ballots for the template's party-vote denominator (when known). */
+  validVotes?: number;
   /** Number of people eligible to vote (0 = not set) */
   electorate: number;
   sortMode: SortMode;
