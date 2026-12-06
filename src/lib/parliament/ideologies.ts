@@ -610,6 +610,10 @@ const POLICY_TRADITIONS: Ideology[] = [
     ["Anti-austerity", -5, -2],
     ["Economic egalitarianism", -8, -4],
     ["Gender equality", -2, -5],
+    ["Independent politics", 0, 0],
+    ["Anti-establishment", 0, 1],
+    ["Evangelicalism", 3, 7],
+    ["Anti-abortion", 2, 8],
   ]),
   ...I("Green", [
     ["Food sovereignty", -4, -3],

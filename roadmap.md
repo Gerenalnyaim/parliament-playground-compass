@@ -25,13 +25,13 @@
 - [ ] Verify custom compass and spectrum wording in the running app
 - [ ] Give blocs the party ideology picker and leader/junior/minor roles
 - [ ] Expand Government into leadership, cabinet, junior posts, type and support parties
-- [ ] Add real template blocs (including Unidad por Chile and the SPD–KPD United Front)
+- [x] Add real template blocs (including Unidad por Chile and the SPD–KPD United Front)
 - [ ] Add accurate template election totals, vote shares and government data
 - [ ] Expand the Soviet multiparty and African Federation scenarios
 - [ ] Ensure every template party has at least five ideologies
 - [ ] Add many more modern, historical and fictional templates
 
 ## Round 6
-- [ ] Make every template ideology selectable without removing any entries
+- [x] Make every template ideology selectable without removing any entries
 - [ ] Replace catch-all template rows with named parties, including small parties
 - [ ] Verify template loading, ideology selection, blocs and compass edits

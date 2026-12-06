@@ -9,6 +9,34 @@ const t = (id: string, title: string, subtitle: string, make: Template["make"]):
 });
 
 export const MODERN: Template[] = [
+  t("cl-2025", "Chile", "Chamber of Deputies · 2025", () =>
+    b({ name: "Chamber of Deputies", country: "Republic of Chile", totalSeats: 155, method: "dhondt", electorate: 15_779_102, system: "presidential-republic", governmentName: "Kast administration · 11 March 2026", government: ["REP", "PNL", "PSC"],
+      posts: [{ title: "President", party: "REP", holder: "José Antonio Kast", group: "head" }],
+      blocs: [
+        { name: "Unidad por Chile", color: "#d6264b", members: ["FA", "PC", "PS", "PPD", "DC", "PL", "PR"], leader: "FA", minors: ["PL", "PR"], ideologies: ["Progressivism", "Social democracy", "Democratic socialism"] },
+        { name: "Cambio por Chile", color: "#1d3f8f", members: ["REP", "PNL", "PSC"], leader: "REP", minors: ["PSC"], ideologies: ["National conservatism", "Right-wing populism", "Social conservatism"] },
+        { name: "Chile Grande y Unido", color: "#2f7fd1", members: ["UDI", "RN", "EVO", "DEM"], leader: "UDI", minors: ["EVO", "DEM"], ideologies: ["Conservatism", "Liberal conservatism", "Economic liberalism"] },
+        { name: "Verdes, Regionalistas y Humanistas", color: "#3f9b4b", members: ["FRVS", "AH"], leader: "FRVS", ideologies: ["Green politics", "Regionalism", "Humanism"] },
+      ] }, [
+      ["Communist Party of Chile", "PC", "#c8102e", 11, -8, -2, ["Communism", "Marxism–Leninism", "Socialism", "Anti-neoliberalism", "Feminism"]],
+      ["Broad Front", "FA", "#7e3fa0", 17, -6, -5, ["Democratic socialism", "Progressivism", "Feminism", "Environmentalism", "Anti-neoliberalism"]],
+      ["Humanist Action", "AH", "#f39200", 1, -5, -5, ["Humanism", "Progressivism", "Participatory democracy", "Pacifism", "Anti-neoliberalism"]],
+      ["Social Green Regionalist Federation", "FRVS", "#4caf50", 2, -4, -3, ["Regionalism", "Green politics", "Decentralization", "Social democracy", "Localism"]],
+      ["Socialist Party of Chile", "PS", "#e4002b", 11, -4.5, -2.5, ["Social democracy", "Democratic socialism", "Progressivism", "Welfare state", "Reformism"]],
+      ["Party for Democracy", "PPD", "#f7b500", 9, -3, -3, ["Social democracy", "Progressivism", "Social liberalism", "Third Way", "Pro-Europeanism"]],
+      ["Liberal Party of Chile", "PL", "#f0c419", 3, -1.5, -5, ["Social liberalism", "Progressivism", "Liberalism", "Civil libertarianism", "Secularism"]],
+      ["Radical Party", "PR", "#e1251b", 2, -2, -3, ["Radicalism", "Social democracy", "Secularism", "Social liberalism", "Reformism"]],
+      ["Christian Democratic Party", "DC", "#1b75bb", 8, 0, 1, ["Christian democracy", "Centrism", "Social market economy", "Communitarianism", "Humanism"]],
+      ["Independent (no pact)", "Ind", "#9a9a9a", 1, 0, 0, ["Independent politics", "Localism", "Centrism", "Pragmatism", "Reformism"]],
+      ["Party of the People", "PDG", "#6cc04a", 14, 2, 1, ["Populism", "Anti-establishment", "Centrism", "Direct democracy", "Pragmatism"]],
+      ["Democrats", "DEM", "#4b6cb7", 1, 1.5, 1, ["Centrism", "Christian democracy", "Social liberalism", "Reformism", "Constitutionalism"]],
+      ["Evópoli", "EVO", "#00a4e4", 2, 5, -1, ["Liberal conservatism", "Classical liberalism", "Economic liberalism", "Free markets", "Civil libertarianism"]],
+      ["National Renewal", "RN", "#0055a4", 13, 5, 3, ["Liberal conservatism", "Conservatism", "Economic liberalism", "Christian democracy", "Constitutionalism"]],
+      ["Independent Democratic Union", "UDI", "#29328c", 18, 6.5, 5.5, ["Conservatism", "Social conservatism", "Economic liberalism", "Christian right", "Free markets"]],
+      ["Social Christian Party", "PSC", "#6a1b9a", 3, 5, 8, ["Christian right", "Social conservatism", "Evangelicalism", "Traditionalism", "Anti-abortion"]],
+      ["Republican Party", "REP", "#1a3668", 31, 7, 7.5, ["National conservatism", "Right-wing populism", "Social conservatism", "Economic liberalism", "Anti-communism"]],
+      ["National Libertarian Party", "PNL", "#111111", 8, 9, 6, ["Right-libertarianism", "Paleolibertarianism", "Anti-communism", "Free markets", "Right-wing populism"]],
+    ])),
   t("se-2022", "Sweden", "Riksdag · 2022", () =>
     b({ name: "Riksdag", country: "Kingdom of Sweden", totalSeats: 349, method: "sainte-lague-modified", threshold: 4, voters: 6_530_000, electorate: 7_775_000, government: ["M", "KD", "L", "SD"] }, [
       ["Left Party", "V", "#af0000", 24, -7.5, -3, ["Socialism", "Feminism", "Euroscepticism"], { votes: 6.75 }],
