@@ -31,6 +31,9 @@ const BASE: Ideology[] = [
     ["Neo-Stalinism", -9, 9],
     ["Hoxhaism", -9.5, 9.5],
     ["Marxism–Leninism–Maoism", -9.5, 8.5],
+    ["People's democracy", -9.5, 7.5],
+    ["Multi-party people's democracy", -7.5, 3.5],
+    ["Martigueism", -9, 3],
     ["National communism", -8, 7],
     ["Dengism", -3, 8],
     ["Socialism with Chinese characteristics", -3.5, 8],
@@ -417,6 +420,8 @@ const MORE: Ideology[] = [
   ...I("Regional & Identity", [
     ["Irish republicanism", -4, 2],
     ["Kurdish nationalism", -2, 3],
+    ["African nationalism", -2, 3],
+    ["Arab nationalism", -2, 3],
     ["Basque nationalism", -2, 1],
     ["Catalan independence", -2, -2],
     ["Basque independence", -3, 0],
