@@ -178,7 +178,7 @@ function Index() {
           </div>
         </section>
 
-        <section>
+        <section className="lg:sticky lg:top-6 lg:h-[calc(100dvh-3rem)] lg:overflow-y-auto lg:overscroll-contain lg:pr-1">
           <Tabs value={tab} onValueChange={setTab}>
             <TabsList className="mb-4 grid h-auto w-full grid-cols-3 bg-secondary sm:grid-cols-6 p-1">
               <TabsTrigger value="parties" className="px-1 text-xs sm:text-sm">Parties</TabsTrigger>
