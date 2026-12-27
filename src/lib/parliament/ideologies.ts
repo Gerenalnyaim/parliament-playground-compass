@@ -461,6 +461,7 @@ const MORE: Ideology[] = [
     ["Nyerereism", -6, 4],
     ["Menemism", 6, 3],
     ["Varguism", -2, 7],
+    ["Glasnost", -5, -1],
   ]),
   ...I("Single-issue & Other", [
     ["Accelerationism", 3, 2],
@@ -514,6 +515,10 @@ const POLICY_TRADITIONS: Ideology[] = [
     ["Bureaucratic collectivism", -8, 9],
     ["Central planning", -9, 9],
     ["Economic democracy", -7, -3],
+    ["Marxism-Leninism", -9.5, 7],
+    ["Popular frontism", -5, -2],
+    ["Hardline communism", -9.5, 9],
+    ["Anti-Stalinism", -7, -3],
   ]),
   ...I("Single-issue & Other", [
     ["Centralism", 0, 5],
@@ -528,6 +533,7 @@ const POLICY_TRADITIONS: Ideology[] = [
     ["Market economy", 3, -4],
     ["Reconciliation", 4, -2],
     ["Decentralization", 0, -5],
+    ["Middle-class politics", 2, 2],
     ["Elitism", 5, 8],
     ["Productivism", 6, 6],
     ["State capitalism", 1, 5],
@@ -586,6 +592,13 @@ const POLICY_TRADITIONS: Ideology[] = [
     ["Regional nationalism", 2, 8],
     ["Diplomatic internationalism", -3, -7],
     ["Democratic internationalism", -8, -4],
+    ["Austrian nationalism", 3, 8],
+    ["Latvian nationalism", 3, 7],
+    ["Brazilian nationalism", 3, 6],
+    ["Japanese nationalism", 4, 7],
+    ["Nazism", 2, 10],
+    ["Antisemitism", 3, 10],
+    ["German reunification", 1, 2],
   ]),
   ...I("Conservative & Christian", [
     ["Authoritarian conservatism", 6, 9],
@@ -606,6 +619,11 @@ const POLICY_TRADITIONS: Ideology[] = [
     ["Linguistic rights", -2, -4],
     ["Ottomanism", 3, -2],
     ["Indigenous rights", -4, -5],
+    ["Bavarian regionalism", 2, 4],
+    ["Danish minority interests", -1, -2],
+    ["Ruralism", 1, 3],
+    ["Self-determination", -2, -3],
+    ["Catalan nationalism", -3, -2],
   ]),
   ...I("Social democratic & Progressive", [
     ["Egalitarianism", -2, -4],
@@ -619,12 +637,16 @@ const POLICY_TRADITIONS: Ideology[] = [
     ["Anti-establishment", 0, 1],
     ["Evangelicalism", 3, 7],
     ["Anti-abortion", 2, 8],
+    ["Laborism", -4, 0],
+    ["Centre-left politics", -4, -1],
+    ["Left-wing republicanism", -3, -3],
   ]),
   ...I("Green", [
     ["Food sovereignty", -4, -3],
     ["Intergenerational justice", -6, -5],
     ["Water justice", -4, -5],
     ["Climate adaptation", -4, -5],
+    ["Sustainable development", -3, -2],
   ]),
   ...I("Fictional", [
     ["Historical revisionism", -8, 10],
@@ -639,6 +661,8 @@ const POLICY_TRADITIONS: Ideology[] = [
     ["Muslim democracy", 0, 4],
     ["Islamic constitutionalism", -1, 5],
     ["Religious pluralism", 0, -4],
+    ["Protestant politics", 2, 6],
+    ["Buddhist politics", 0, 3],
   ]),
 ];
 
